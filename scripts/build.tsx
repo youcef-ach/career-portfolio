@@ -1,4 +1,4 @@
-import { copyFile, lstat, mkdir, readFile, readdir, realpath, rm, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -6,7 +6,6 @@ import { awards, community, projects } from '../src/data';
 import { identity, profiles } from '../src/profiles';
 import { Site } from '../src/site';
 import type { Page } from '../src/site';
-import { realModelEvidenceAssets } from '../src/real-model-evidence';
 
 const dist = resolve('dist');
 const base = process.env.SITE_BASE ?? '/';
@@ -67,25 +66,40 @@ type Route = { path: string; page: Page; title: string; description: string };
 const routes: Route[] = [
   ...profiles.map(profile => ({ path: profile.slug ? `focus/${profile.slug}/` : '', page: { kind: 'home', profile } as const, title: profile.title, description: profile.description })),
   ...projects.map(project => ({ path: `work/${project.slug}/`, page: { kind: 'case', project } as const, title: project.title, description: project.summary })),
-  { path: 'archive/', page: { kind: 'archive' }, title: 'Complete engineering archive (2023–2026)', description: 'Chronological catalogue from hand-coded frontend interfaces and R3F 3D apps to AI research and digital twins.' },
+  { path: 'archive/', page: { kind: 'archive' }, title: 'Projects and community (2022–2026)', description: 'Projects in 3D vision, AI and software engineering, with a record of club leadership, teaching and professional exhibitions.' },
   { path: 'resume/', page: { kind: 'resume' }, title: 'Curriculum vitae', description: 'Official English and French PFE internship CVs for Achouri Youcef Islem.' },
   { path: '404.html', page: { kind: 'missing' }, title: 'Page not found', description: 'Return to the engineering portfolio.' },
 ];
 
 async function build() {
+  const projectRoot = await realpath('.');
+  const existingDist = await realpath(dist).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (existingDist) {
+    if (existingDist !== join(projectRoot, 'dist') || !(await lstat(dist)).isDirectory()) {
+      throw new Error(`Unexpected output directory at ${dist}`);
+    }
+    // Each build starts with only its declared assets, including when old evidence is retired.
+    for (const name of await readdir(dist)) {
+      await rm(join(existingDist, name), { recursive: true, force: true });
+    }
+  }
   const css = await readFile('src/styles.css', 'utf8');
   const cssName = `assets/site-${createHash('sha256').update(css).digest('hex').slice(0, 10)}.css`;
   await writeOutput(cssName, css);
   const publicAssets = new Set([
-    'mark.svg', 'media/virtual-staging/synthetic-viewer.webp', 'media/virtual-staging/real-view.webp',
-    'media/virtual-staging/scan_0_densified_diagnostic.webp', 'media/dqn-results.png',
+    'mark.svg', 'media/virtual-staging/synthetic-viewer.webp', 'media/dqn-results.png',
     'media/evidence/welcome_day_stage.webp',
     'media/azurid-capture-isolation.svg', 'media/azurid-capture-isolation-mobile.svg',
-    ...realModelEvidenceAssets,
     ...community.map(story => story.image),
     ...awards.map(award => award.image),
     ...projects.flatMap(project => project.evidenceImages?.map(evidence => evidence.path) ?? []),
     ...projects.flatMap(project => project.walkthroughMedia ? [project.walkthroughMedia.path, project.walkthroughMedia.poster] : []),
+    ...projects.flatMap(project => project.exhibitionMedia ? [project.exhibitionMedia.path, project.exhibitionMedia.poster] : []),
+    'media/azurid-sitp-highlights.mp4',
+    'media/azurid-sitp-highlights.webp',
     'resumes/Youcef_Achouri_CV_English.pdf',
     'resumes/Youcef_Achouri_CV_Francais.pdf',
   ]);
@@ -134,11 +148,6 @@ async function build() {
     await writeOutput('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   }
   await writeOutput('.nojekyll', '');
-  for (const asset of await readdir(join(dist, 'assets'), { withFileTypes: true })) {
-    if (asset.isFile() && /^site-[0-9a-f]{10}\.css$/.test(asset.name) && `assets/${asset.name}` !== cssName) {
-      await unlink(join(dist, 'assets', asset.name));
-    }
-  }
   console.log(`Built ${routes.length} routes (${privateReview ? 'private' : 'public'} mode).`);
 }
 

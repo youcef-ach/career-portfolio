@@ -11,6 +11,7 @@ export interface Project {
   demo?: { path: string; note: string };
   walkthrough?: boolean;
   walkthroughMedia?: { path: string; poster: string; transcript: string[] };
+  exhibitionMedia?: { path: string; poster: string; ariaLabel: string; heading: string; description: string };
   evidenceImages?: { path: string; alt: string; caption: string; width: number; height: number }[];
   lead: string;
   context?: string;
@@ -26,21 +27,19 @@ export const projects: Project[] = [
     "slug": "azuridtwinup",
     "category": "Industrial digital twin platform",
     "title": "AzuridTwinUp",
-    "summary": "An end-to-end industrial digital twin platform unifying combined aerial drone and terrestrial photogrammetry (+2,000 images with Ground Control Points) and terrestrial LiDAR into automated pipelines, paired with a high-performance Three.js inspection viewer.",
-    "role": "Partner & Lead Spatial Systems Engineer — acquisition, processing pipeline, 3D viewer, backend",
+    "summary": "I built tools for inspecting drone and terrestrial captures in the browser, from station-to-station panoramas and spatial tags to measurements and terrain heatmaps.",
+    "role": "CTO and co-founder of Azurid · field capture, photogrammetry and 3D inspection software",
     "stack": [
-      "COLMAP",
-      "3DGS / 2DGS / SuGaR",
-      "DUSt3R / MASt3R",
-      "VGGSfM / VGGT",
-      "MapAnything",
       "Agisoft Metashape",
       "RealityScan",
       "QGIS",
+      "Python",
+      "React",
       "Three.js",
-      "Python"
+      "NestJS",
+      "Prisma"
     ],
-    "status": "Private platform · Partner · March 2026 – Present",
+    "status": "Private industrial platform · March 2026–present",
     "walkthrough": true,
     "walkthroughMedia": {
       "path": "media/azurid-walkthrough.mp4",
@@ -55,25 +54,62 @@ export const projects: Project[] = [
         "1:02–1:13 · The recording reports 104 behavioural tests for the earlier isolated checkpoint."
       ]
     },
-    "lead": "As Partner & Lead Spatial Systems Engineer at Azurid, I engineered the end-to-end pipeline connecting field sensor capture with browser-based inspection. My work bridges physical acquisition (terrestrial LiDAR and +2,000-image combined drone and terrestrial photogrammetry with Ground Control Points), scripted CLI processing automation, and an interactive Three.js viewer with a NestJS backend—complemented by technical evaluation and exploratory studies into 3D foundation models (DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything) and Gaussian splatting representations (3DGS, 2DGS, SuGaR).",
-    "context": "Industrial site inspection requires fusing multi-scale capture sources: Matterport Pro3 LiDAR for dense, millimeter-accurate interior point clouds, and a combination of DJI Mini 3 drone imagery and terrestrial close-range camera photographs (+2,000 images with Ground Control Points) for complex exterior structures and terrain. My role encompasses the entire pipeline: physical acquisition, georeferenced alignment in Metashape and RealityScan, scripted CLI automation, geospatial verification in QGIS, asset optimization (E57, 3D Tiles, KTX2), and exploratory evaluation of neural representations (3DGS, 2DGS, SuGaR) and feed-forward geometric models (DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything).",
+    "exhibitionMedia": {
+      "path": "media/azurid-sitp-highlights.mp4",
+      "poster": "media/azurid-sitp-highlights.webp",
+      "ariaLabel": "12-second muted SITP exhibition highlights showing Azurid stand discussions and live laptop demonstration",
+      "heading": "12-second SITP exhibition highlights",
+      "description": "Muted 12-second clip from Azurid’s stand at the 21st International Public Works Fair (SITP, Algiers, November 2026): visitor explanation, stand discussion, and live laptop demonstration."
+    },
+    "evidenceImages": [
+      {
+        "path": "media/evidence/azurid_sitp_stand.webp",
+        "alt": "Youcef Achouri seated at Azurid’s exhibition stand at SITP Algiers in November 2026 beside a monitor showing AzuridTwinUp’s 3D corridor terrain model and the Azurid Prod banner",
+        "caption": "Azurid stand displaying AzuridTwinUp’s 3D corridor terrain model and GIS layers · SITP Algiers, November 2026",
+        "width": 1200,
+        "height": 989
+      },
+      {
+        "path": "media/evidence/azurid_sitp_demo.webp",
+        "alt": "Youcef Achouri demonstrating AzuridTwinUp live on a laptop while exhibition visitors lean in to watch at SITP Algiers",
+        "caption": "Live laptop demonstration with visiting engineers at the stand · SITP Algiers, November 2026",
+        "width": 1200,
+        "height": 900
+      },
+      {
+        "path": "media/evidence/azurid_sitp_pitch.webp",
+        "alt": "Youcef Achouri and co-founder discussing Azurid’s digital twin platform beside the Azurid Prod banner at SITP Algiers",
+        "caption": "Pitching and technical exchange beside the Azurid Prod banner · SITP Algiers, November 2026",
+        "width": 1200,
+        "height": 900
+      },
+      {
+        "path": "media/evidence/azurid_sitp_ministry.webp",
+        "alt": "Youcef Achouri seated in the 21st SITP exhibition hall in front of the official backdrop and Algerian national flag",
+        "caption": "21st International Public Works Fair (SITP) exhibition hall · Algiers, November 2026",
+        "width": 1200,
+        "height": 900
+      }
+    ],
+    "lead": "As CTO and co-founder of Azurid, I processed more than 2,000 drone and terrestrial photographs with ground control points and built the inspection tools for AzuridTwinUp. Users can move between panoramic stations, attach tags to locations, take measurements in a qualified metric frame, and inspect elevation and slope heatmaps.",
+    "context": "For exterior sites, we combined drone overviews with closer terrestrial images. For interiors, we worked with Matterport Pro3 scans, station poses and panoramas. In the field workflow I checked how the geometry aligned. In the viewer I checked that each selected station loaded the corresponding panorama.",
     "problem": "An inspection viewer needs consistent geometry and station poses, capture-scoped imagery, and a recovery path when a panorama fails to load. Measurements also require a qualified coordinate frame.",
     "decisions": [
       {
-        "title": "Mastering field acquisition and GCP placement across drone and terrestrial captures",
-        "body": "Throwing imagery into photogrammetry software often fails on industrial sites due to repetitive metallic textures, scale discrepancies between aerial and ground viewpoints, specular glare, or sharp geometry changes. Experiencing alignment drift and reconstruction gaps firsthand in Agisoft Metashape and RealityScan created an essential feedback loop: it taught me how to bridge drone overview flights with handheld terrestrial camera angles, maintain consistent multi-angle overlap across scales, and strategically distribute Ground Control Points (GCPs) across terrain rather than clustering them. This field-informed acquisition ensures robust bundle adjustment and millimeter-level georeferenced accuracy."
+        "title": "Planning overlap and ground control",
+        "body": "Repetitive metal surfaces and large changes in viewpoint left gaps in some reconstructions. I used overlapping aerial and ground photographs and distributed ground control points across the site, then checked the alignment in Metashape and RealityScan."
       },
       {
-        "title": "Automating photogrammetric pipelines via Python CLI and QGIS",
-        "body": "To scale beyond manual GUI processing, I scripted CLI workflows in Metashape and RealityScan to automate tie-point extraction, bundle adjustment, and dense cloud reconstruction. The pipeline automatically exports georeferenced digital terrain/surface models (DTM/DSM), orthomosaics, and 3D Tiles. Output layers are validated in QGIS for coordinate reference system (CRS) accuracy and elevation integrity before ingestion."
+        "title": "Preparing terrain products for GIS",
+        "body": "I scripted photogrammetry steps in Python and prepared digital terrain and surface models, orthomosaics and 3D Tiles. I checked the coordinate reference system and inspected the elevation layers in QGIS."
       },
       {
-        "title": "Evaluating feed-forward 3D foundation models (DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything) and 3DGS / 2DGS / SuGaR",
-        "body": "Classical SfM and MVS pipelines (COLMAP, Metashape) depend heavily on handcrafted feature matching and incremental bundle adjustment, which scale slowly on textureless metal or sparse overlaps. Alongside running classical photogrammetry in production, I conducted technical study and lightweight exploratory tests across sample geometries using Gaussian splatting variants (3DGS, 2DGS, SuGaR for surface-aligned mesh extraction) and recent feed-forward 3D foundation models—DUSt3R, MASt3R, VGGSfM, VGGT, and MapAnything—to analyze pose-free pointmap regression, metric scale recovery, and sparse-view convergence trade-offs."
+        "title": "Studying alternatives to the field workflow",
+        "body": "I studied COLMAP for classical structure from motion and multi-view stereo, Gaussian splatting and surface reconstruction (3DGS, 2DGS and SuGaR), and learned reconstruction methods (DUSt3R, MASt3R, VGGSfM, VGGT and MapAnything). To explore sparse-view reconstruction, I ran small VGGT experiments within my workstation’s GPU memory limits."
       },
       {
-        "title": "Prepare spatial inputs for the viewer",
-        "body": "Separate station poses and panoramas from the mesh. The preparation code expects posed imagery and an aligned mesh, with MatterPak serving as a possible mesh input. It records frame provenance without qualifying the frame for measurements."
+        "title": "Connecting scan and terrain data to inspection tools",
+        "body": "I prepared E57 point-cloud data and tiled 3D assets for browser delivery. I built station navigation, spatial tags, metric measurement tools and elevation and slope heatmaps in the React and Three.js application, backed by NestJS and Prisma. Station poses align the panoramas with the mesh. Measurements require a qualified coordinate frame."
       },
       {
         "title": "Scope texture lookups and recover from navigation failures",
@@ -88,16 +124,16 @@ export const projects: Project[] = [
         "body": "Resume checks bind a job to its input bytes, including station metadata and consumed panorama files. A regression reproduced acceptance of changed files at the same paths; the correction rejects those changes and allows an unchanged retry. These checks use synthetic files and do not establish conversion quality."
       }
     ],
-    "outcome": "The platform and automated pipeline are fully operational end-to-end. The system reliably processes multi-scale photogrammetry (+2,000 images with Ground Control Points) and terrestrial LiDAR scans, automatically generating georeferenced DTM/DSM elevation models, orthomosaics, and 3D Tiles verified in QGIS. The Three.js viewer delivers responsive station-to-station navigation, panoramic inspection, altitude and slope heatmaps, metric spatial measurements, and GPU-cached texture streaming backed by NestJS and MinIO. To protect commercial client confidentiality, public portfolio demonstrations feature a synthetic industrial inspection environment.",
-    "limits": "The primary technical constraint is local GPU compute capacity and VRAM budget. While the classical photogrammetry and browser delivery pipelines run at 100% operational scale, training or fine-tuning deep feed-forward foundation models (DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything) and dense Gaussian splatting pipelines (3DGS, 2DGS, SuGaR) across thousands of 20MP industrial images rapidly exceeds workstation hardware limits. Experimental exploration was therefore focused on sample geometries, pre-trained weights, and trade-off analysis rather than full quantitative dataset benchmarks. Scaling these neural reconstruction architectures on university or host GPU clusters is the core objective of my PFE internship.",
+    "outcome": "The field workflow produced terrain and surface layers for GIS inspection, and I demonstrated the platform to visitors at Azurid’s stand during SITP in Algiers in November 2026. The public recording shows the browser viewer moving between synthetic capture stations, recovering from a missing panorama and disabling measurements when the coordinate frame is unqualified.",
+    "limits": "The public walkthrough uses two synthetic bays. Survey accuracy for a particular site would require independent check points, a declared reference frame and reported errors. The neural reconstruction work was exploratory and limited by workstation memory.",
     "facts": [
       {
-        "label": "Pipeline status",
-        "value": "End-to-end operational & verified"
+        "label": "Viewer evidence",
+        "value": "Station navigation and load recovery"
       },
       {
         "label": "Photogrammetry scale",
-        "value": "+2,000 images · drone & terrestrial"
+        "value": "More than 2,000 drone and terrestrial images"
       },
       {
         "label": "Georeferencing",
@@ -113,7 +149,7 @@ export const projects: Project[] = [
       },
       {
         "label": "Public demonstration",
-        "value": "Synthetic scene (live captures pending)"
+        "value": "Two synthetic inspection bays"
       }
     ]
   },
@@ -122,7 +158,7 @@ export const projects: Project[] = [
     "category": "Deep Learning Research & Bio-signals",
     "title": "StethoSpeech research adaptation",
     "summary": "A PyTorch research adaptation of StethoSpeech: mapping non-audible murmur (NAM) contact-microphone bio-signals to 768-dimensional self-supervised HuBERT representations using a 19.7M-parameter Transformer encoder. Evaluated on 1,133 held-out utterances.",
-    "role": "Independent deep learning researcher",
+    "role": "Student project · model adaptation, training and evaluation",
     "stack": [
       "PyTorch",
       "HuBERT Base (L12)",
@@ -162,12 +198,12 @@ export const projects: Project[] = [
         "body": "The baseline architecture uses a 6-layer Transformer encoder (d_model=512, 8 attention heads, 2048-dim FFN, dropout 0.1) with linear input/output projections between the 768-dim HuBERT space and the 512-dim model space. Training ran for 45 epochs using masked L1 loss with AdamW (LR 1e-4, batch 32), gradient clipping at norm 1.0, and ReduceLROnPlateau scheduling. The optimal checkpoint was selected at epoch 35 based on validation performance."
       },
       {
-        "title": "Evaluate on held-out utterances with rigorous protocol",
-        "body": "The dataset contains 11,323 matched NAM/transcript-derived speech pairs. The closed-speaker split holds out 1,133 utterances entirely from training. The resulting Mean Absolute Error (MAE) measures feature prediction fidelity in that setting, establishing a reproducible numerical baseline."
+        "title": "Evaluating utterances from familiar speakers",
+        "body": "The dataset contains 11,323 matched pairs of murmur recordings and synthesized target utterances. I held out 1,133 utterances for testing. Their speakers also appeared in training. I measured mean absolute error between predicted and target features."
       }
     ],
-    "outcome": "The trained 19.7M-parameter Transformer achieved a Mean Absolute Error (MAE) of 0.23171 on 1,133 held-out test utterances. The model successfully learns the latent projection from contact bio-signals into HuBERT representation space, demonstrating reproducible optimization dynamics and stable convergence across 45 epochs.",
-    "limits": "The benchmark measures feature-level representation reconstruction (HuBERT layer 12 MAE) rather than end-to-end perceptual speech intelligibility (Word Error Rate via ASR or PESQ/STOI). Ground-truth target speech was synthesized via TTS. Open-speaker evaluation on unseen individuals remains to be tested.",
+    "outcome": "The 19.7M-parameter Transformer recorded a feature MAE of 0.23171 on the 1,133 held-out utterances from familiar speakers. The experiment used HuBERT layer-12 features extracted from text-to-speech audio as targets.",
+    "limits": "The later FFT training run was interrupted and its CTC head was untrained. The original baseline weights expired. The saved results describe that training run. Speech intelligibility from predicted features and performance on unseen speakers still require evaluation.",
     "facts": [
       {
         "label": "Feature MAE",
@@ -211,8 +247,8 @@ export const projects: Project[] = [
     "slug": "webgpu-spatial-engine",
     "category": "Spatial AI & 3D Scene Understanding",
     "title": "Virtual staging on 3D scans",
-    "summary": "A semantic digital twin pipeline for 3D scans: transforming Matterport Pro3 LiDAR E57 geometry into WebGPU frames, combining Mask2Former semantic segmentation with SAM boundary refinement, and rendering real-time occlusion in Babylon.js.",
-    "role": "Spatial vision pipeline architect — LiDAR processing, foundation models, WebGPU integration",
+    "summary": "An E57 processing pipeline and Babylon.js viewer for placing furniture in a captured room. The public synthetic room demonstrates object placement and the output of two pretrained vision models.",
+    "role": "Implemented the processing pipeline, integrated the pretrained models and built the viewer",
     "stack": [
       "Matterport Pro3 LiDAR",
       "E57",
@@ -229,49 +265,33 @@ export const projects: Project[] = [
       "path": "demos/virtual-staging/",
       "note": "Interactive furniture placement in a synthetic room. "
     },
-    "evidenceImages": [
-      {
-        "path": "media/virtual-staging/real-view.webp",
-        "alt": "Equirectangular panorama from the Matterport Pro3 official public sample property",
-        "caption": "Matterport Pro3 official public sample panorama ('Two-story home including facade') processed by the E57 ingestion stage",
-        "width": 1920,
-        "height": 1021
-      },
-      {
-        "path": "media/virtual-staging/scan_0_densified_diagnostic.webp",
-        "alt": "Six-face cubemap depth densification masks and graduated confidence overlays across ±X, ±Y, ±Z faces",
-        "caption": "Cubemap six-face depth densification mask & graduated confidence diagnostic overlay (Scan 0)",
-        "width": 1920,
-        "height": 427
-      }
-    ],
-    "lead": "I built an offline scene-understanding and semantic digital twin pipeline connecting physical LiDAR scans with WebGPU rendering. Ingesting Matterport Pro3 E57 point clouds, the system applies Mask2Former and Segment Anything (SAM) for automated semantic segmentation and extracts depth-writing occlusion meshes for real-time virtual object interaction in Babylon.js.",
-    "context": "Matterport Pro3 is a high-precision terrestrial LiDAR scanner. Its E57 exports contain dense point clouds, scan poses, and spherical panoramic imagery. Creating an interactive semantic digital twin requires relating these registered inputs to neural foundation models and browser graphics: transforming scanner-native Z-up coordinates into WebGPU conventions, segmenting structural architectural elements, and generating depth meshes for realistic physical occlusion.",
-    "problem": "A raw 3D scan provides dense geometry, but lacks semantic understanding—a computer cannot tell a doorway from a supporting pillar or a floor from a ceiling. Furthermore, placing virtual objects into a scanned environment requires exact metric alignment, real-time depth occlusion (so real walls occlude virtual objects behind them), and clean semantic boundaries that classical geometric filters cannot produce reliably.",
+    "lead": "I built a pipeline that projects semantic labels from panorama faces onto room geometry. The Babylon.js viewer lets a visitor place furniture and inspect the result from another viewpoint. The public demo uses a synthetic Blender room.",
+    "context": "E57 scans can contain point clouds, scanner poses and panoramas. The pipeline aligns these inputs in one scene and runs image segmentation offline. The viewer loads prepared geometry and images.",
+    "problem": "A ray through an open doorway can hit the back wall. Placing a door label at that depth would put it in the wrong room. The viewer also needs foreground geometry to hide furniture as the camera moves.",
     "decisions": [
       {
         "title": "Maintain one metric coordinate frame across modalities",
-        "body": "At ingestion, the pipeline applies a rotation matrix to convert the E57 scan’s Z-up coordinate system and camera extrinsics to Babylon.js’s Y-up convention, preserving the scan origin. All subsequent geometry, camera poses, and virtual objects share this single metric frame, eliminating spatial drift between point clouds, panoramic rasters, and WebGPU geometry."
+        "body": "I convert scanner coordinates and poses from Z-up to the viewer’s Y-up convention at ingestion. The resulting mesh, camera poses and virtual furniture use the same coordinate frame."
       },
       {
-        "title": "Hierarchical semantic segmentation with Mask2Former + SAM",
-        "body": "Mask2Former (Swin-T backbone, trained on the ADE20K dataset with 150 classes) performs dense semantic segmentation on perspective panorama faces, mapping pixels into seven structural classes: floor, wall, ceiling, window, door, furniture, and other. Bounding boxes around structural elements then prompt Segment Anything (SAM ViT-B) for sub-pixel boundary refinement. An automated IoU overlap gate (threshold 0.30) filters out spurious proposals."
+        "title": "Using semantic labels to prompt SAM",
+        "body": "I group the pretrained Mask2Former model’s ADE20K labels into seven classes. Bounding boxes from selected regions prompt SAM ViT-B. The pipeline accepts a mask proposal when its overlap with the original region reaches the configured threshold of 0.30."
       },
       {
         "title": "Verify spatial openings with 3D ray casting and depth",
-        "body": "The offline pipeline includes ray intersections against candidate wall planes and mesh-derived depth checks to reject openings blocked by nearer geometry. The retained sample run validates segmentation fidelity, structural boundary adherence, and spatial coordinate transforms."
+        "body": "I intersect the camera ray with the candidate wall plane and use depth to reject an opening blocked by nearer geometry. In the doorway regression test, the wall plane is three metres away and a ray through the opening hits a surface five metres away. The door samples stay on the nearer plane."
       },
       {
         "title": "Composite photographic panoramas with depth-writing occlusion meshes",
-        "body": "Babylon.js composites the high-resolution photographic panorama with a depth-writing mesh derived from the LiDAR scan and separately lit glTF 3D models. The depth-write mesh ensures virtual objects rest accurately on physical floor planes and correctly disappear behind foreground structural obstacles."
+        "body": "A mesh writes scene depth while the panorama provides the room’s appearance. The viewer then draws furniture against that depth buffer. The synthetic room provides a fixed scene for inspecting placement and occlusion."
       }
     ],
-    "outcome": "The end-to-end spatial digital twin pipeline automatically extracts semantic structure from high-density Matterport Pro3 LiDAR scans and panoramic captures. Through hierarchical Mask2Former segmentation and SAM boundary refinement (IoU overlap gate 0.30, mean overlap 0.67), instance boundaries are mapped with sub-pixel fidelity. In Babylon.js and WebGPU, extracted depth-writing meshes accurately handle real-time physical occlusions for interactive spatial object staging. Public demonstration uses synthetic room geometry to protect proprietary scan data.",
-    "limits": "Quantitative boundary metric verification was established with SAM proposals passing the IoU overlap gate; continuous benchmarking against large-scale manually annotated ground-truth architectural masks is in progress. Public demonstration uses synthetic room geometry to protect proprietary customer scan data.",
+    "outcome": "The public demo lets a visitor move a chair and inspect model outputs for one synthetic room view. Six of six SAM proposals passed the overlap threshold and 1,115 of 409,600 pixels changed label. A separate Matterport sample produced eight accepted proposals out of nine and 2,907 changed pixels on one face.",
+    "limits": "The overlap threshold compares two model outputs. Evaluating segmentation accuracy or boundary error would require independently labelled masks on held-out scenes. The public fixture uses synthetic images and geometry.",
     "facts": [
       {
-        "label": "Geometry source",
-        "value": "Matterport Pro3 LiDAR (E57)"
+        "label": "Public scene",
+        "value": "Synthetic Blender room"
       },
       {
         "label": "Vision models",
@@ -282,16 +302,16 @@ export const projects: Project[] = [
         "value": "7"
       },
       {
-        "label": "SAM proposals accepted",
-        "value": "8 of 9 (mean IoU 0.67)"
+        "label": "Synthetic proposals accepted",
+        "value": "6 of 6 on one image"
       },
       {
         "label": "Overlap threshold",
         "value": "0.30"
       },
       {
-        "label": "Boundary refinement",
-        "value": "2,907 / 409,600 px (0.71%)"
+        "label": "Synthetic labels changed",
+        "value": "1,115 / 409,600 pixels"
       }
     ]
   },
@@ -299,7 +319,7 @@ export const projects: Project[] = [
     "slug": "operations-intelligence-hub",
     "category": "Agent orchestration",
     "title": "Enterprise Operations Intelligence Hub",
-    "summary": "A multi-agent orchestration platform that routes complex operational incidents to specialized LangGraph agents (HR, Finance, Security) and reconciles conflicting decisions into unified executive briefs. Adapted for NCS Hack 3.0, winning 3rd place out of 25 teams.",
+    "summary": "For Team Spooka at NCS Hack 3.0, I implemented a LangGraph workflow that routes an incident to the relevant departments and reconciles their recommendations. Our team placed third of 25.",
     "role": "AI agent architect and orchestration lead",
     "stack": [
       "LangGraph",
@@ -327,8 +347,8 @@ export const projects: Project[] = [
         "body": "I implemented a deterministic mock mode alongside the Claude-backed path. The mock uses fixture data to drive the same graph topology, making it possible to trace execution, inspect intermediate state, and run automated tests without calling a live LLM."
       }
     ],
-    "outcome": "The complete multi-agent system was deployed during NCS Hack 3.0 to solve complex multi-department crisis scenarios. Team Spooka placed 3rd out of exactly 25 participating teams. The codebase features full state routing, automated scenario tests, and clean FastAPI endpoints.",
-    "limits": "The multi-agent graph orchestration, department routing, and conflict reconciliation logic are complete and fully tested. Downstream enterprise side-effects (e.g., executing live payroll adjustments or altering production firewall policies) are routed through deterministic simulated adapters rather than live enterprise production databases.",
+    "outcome": "Team Spooka placed third of 25 teams. The public repository includes three deterministic scenarios and two tests. In the vendor scenario, the final brief records the department disagreement and explains the action it recommends.",
+    "limits": "The public examples use simulated incidents and adapters. They show routing and reconciliation on those fixtures. They do not measure a live model’s reliability on enterprise decisions.",
     "facts": [
       {
         "label": "Team result",
@@ -452,8 +472,8 @@ export const projects: Project[] = [
     "slug": "numpy-mlp-from-scratch",
     "category": "Machine learning foundations",
     "title": "Neural network from scratch in NumPy",
-    "summary": "A two-layer MNIST digit classifier (784 → 128 → 10) built entirely from scratch by hand using raw NumPy matrix operations—forward propagation, softmax activation, cross-entropy loss, and hand-derived analytical backpropagation gradients—with zero automatic differentiation or deep learning frameworks. Reproducible 5-seed evaluation on the public baseline.",
-    "role": "Independent implementation from scratch by hand",
+    "summary": "A two-layer MNIST classifier with a NumPy training loop, analytical gradients and a five-seed evaluation.",
+    "role": "Independent implementation and evaluation",
     "stack": [
       "Python",
       "NumPy",
@@ -461,9 +481,9 @@ export const projects: Project[] = [
     ],
     "status": "Public code",
     "repo": "https://github.com/youcef-ach/training-mlp-from-scratch-lab",
-    "lead": "I implemented a two-layer dense neural network entirely from scratch by hand in pure NumPy to master the mathematical foundations that automatic differentiation libraries normally abstract away. Every operation—forward propagation, softmax activation, cross-entropy loss computation, analytical multivariable calculus gradient derivation, and mini-batch SGD weight updates—is coded by hand using explicit matrix algebra without any autograd engine.",
-    "context": "This project strips away modern framework abstractions to expose raw mathematical mechanics. The bias-free network architecture is 784 input pixels → 128 hidden units (ReLU activation) → 10 output classes (softmax), trained with mini-batch SGD (learning rate 0.01, batch size 64, 10 epochs). Weights are initialized from N(0, 0.3). The fundamental derivation combines softmax with categorical cross-entropy loss, simplifying the output error gradient analytically to (p − y), which is then propagated backward through the hidden layer and the ReLU activation derivative by hand using the multivariable chain rule.",
-    "problem": "Calling framework APIs like PyTorch or TensorFlow conceals which tensors are cached, how backpropagation traverses each computational node, and where numerical precision degrades. Building the network from scratch by hand makes every matrix dimension, forward activation, and analytical gradient transparent and verifiable.",
+    "lead": "I implemented the forward and backward passes of a small digit classifier in NumPy. To check the derivatives, I compared the gradients from backpropagation with finite differences before training on MNIST.",
+    "context": "The network maps 784 input pixels through 128 ReLU units to 10 classes. I trained it with mini-batch SGD for 10 epochs using a learning rate of 0.01 and batches of 64.",
+    "problem": "A training loss can decrease even when a gradient is slightly wrong. I wanted a numerical check of each weight gradient and a repeatable measure of how much the test score varied with the random seed.",
     "decisions": [
       {
         "title": "Vectorize forward operations by hand in NumPy",
@@ -471,7 +491,7 @@ export const projects: Project[] = [
       },
       {
         "title": "Derive analytical backpropagation gradients by hand",
-        "body": "Rather than relying on automatic differentiation (torch.autograd), I derived the exact analytical gradients using multivariable calculus: dW₂ = (A₁ᵀ·dZ₂) / m and dW₁ = (Xᵀ·dZ₁) / m, where dZ₁ = (dZ₂·W₂ᵀ) ⊙ (Z₁ > 0). Central finite-difference gradient checks on test inputs confirm exact mathematical agreement with relative numerical error below 6.2e-10."
+        "body": "Rather than relying on automatic differentiation (torch.autograd), I derived the exact analytical gradients using multivariable calculus: dW₂ = (A₁ᵀ·dZ₂) / m and dW₁ = (Xᵀ·dZ₁) / m, where dZ₁ = (dZ₂·W₂ᵀ) ⊙ (Z₁ > 0). Central finite-difference gradient checks on test inputs gave a relative error below 6.2e-10."
       },
       {
         "title": "Document the evaluation protocol",
@@ -479,11 +499,11 @@ export const projects: Project[] = [
       }
     ],
     "outcome": "The hand-implemented NumPy baseline achieves 91.62% mean test accuracy with a standard deviation of 0.23 percentage points across five random seeds on 9,984 MNIST test images. The repository includes 18 unit tests verifying matrix dimensions, gradient correctness, and the manual training loop.",
-    "limits": "The repository documents separate experiment protocols. The 91.62% number describes only the public baseline under its stated setup. No comparison to a framework-based baseline or published MNIST benchmarks is included in the case study. A separately evaluated local branch achieved higher accuracy but is not part of the public baseline.",
+    "limits": "The five runs use the same evaluation split. Their spread measures training-seed variation. The batch loop evaluates 9,984 test examples and skips the remaining 16.",
     "facts": [
       {
         "label": "Implementation",
-        "value": "100% from scratch by hand (Zero autograd)"
+        "value": "NumPy and analytical backpropagation"
       },
       {
         "label": "Mean accuracy (5 seeds)",
@@ -510,11 +530,11 @@ export const projects: Project[] = [
   {
     "slug": "english-french-translation",
     "category": "NLP & Transformer foundations",
-    "title": "Neural translation architectures from scratch",
-    "summary": "An architecture lab implementing four sequence-to-sequence translation models entirely from scratch by hand in PyTorch—BiLSTM encoder–decoder, Bahdanau additive attention, decoder-only causal Transformer, and full encoder–decoder Transformer with cross-attention—writing custom scaled dot-product attention, causal masks, and position encodings with zero pre-built nn.Transformer modules.",
-    "role": "Independent architecture implementation from scratch by hand",
+    "title": "English–French neural translation models",
+    "summary": "Four PyTorch notebooks study recurrent and Transformer approaches to translation. I used nn.LSTM for the recurrent layers and implemented the attention calculations, masking and Transformer blocks.",
+    "role": "Implemented model architecture and training notebooks",
     "stack": [
-      "PyTorch (basic tensor math)",
+      "PyTorch",
       "Attention mechanisms",
       "Transformers",
       "LSTM",
@@ -523,29 +543,29 @@ export const projects: Project[] = [
     ],
     "status": "4th-Year NLP Capstone Project · ESI-SBA · Public code",
     "repo": "https://github.com/youcef-ach/english-to-frensh-translation-model",
-    "lead": "Built as a 4th-year Natural Language Processing (NLP) capstone project at ESI-SBA, I implemented four foundational translation architectures entirely from scratch by hand in PyTorch without using any high-level sequence libraries or nn.Transformer modules. Designed to trace the architectural evolution of neural sequence modeling, each model is coded from tensor primitives: a recurrent BiLSTM baseline, Bahdanau additive attention, a causal decoder-only Transformer, and a complete encoder–decoder Transformer with multi-head cross-attention.",
+    "lead": "For a fourth-year NLP project at ESI-SBA, I built four translation models in PyTorch. I combined nn.LSTM encoder and decoder layers into a recurrent baseline, added Bahdanau attention, and implemented decoder-only and encoder–decoder Transformers.",
     "context": "The Tatoeba English–French dataset (fra.txt, ~34.5 MB, 239,189 sentence pairs) provides the reference corpus. Tokenization is word-level via Gensim, with punctuation mapped to explicit tokens and a vocabulary of 49,654 words built from the full corpus. Special tokens (PAD, SOS, EOS, UNK) anchor the sequence boundaries.",
-    "problem": "Calling black-box abstractions like torch.nn.Transformer or Hugging Face modules conceals how attention weights are computed, how causal masking enforces autoregressive ordering, and how cross-attention queries exchange information with encoder keys and values. Understanding these mechanics requires hand-coding every projection, normalization step, and mask from basic tensor arithmetic.",
+    "problem": "I wanted to see what information the decoder can use at each time step, how attention changes its context, and how padding and causal masks affect the calculation.",
     "decisions": [
       {
-        "title": "Implement recurrent baseline from scratch",
+        "title": "Building a recurrent baseline with nn.LSTM",
         "body": "The first notebook implements a bidirectional LSTM encoder (hidden size 256) with packed sequences and a unidirectional LSTM decoder (hidden size 512) initialized from concatenated forward and backward encoder states. FP16 mixed precision and gradient clipping are included, isolating the bottleneck of compressing an entire sequence into a single fixed-length vector."
       },
       {
-        "title": "Code Bahdanau additive attention by hand",
-        "body": "Rather than using pre-packaged attention layers, I coded a custom attention module computing alignment scores from tensor operations: score = vᵀ tanh(W[hidden; encoder_outputs]). The context vector is concatenated with decoder embeddings at each auto-regressive step. Source padding positions are masked with −∞ prior to softmax, and teacher forcing is dynamically scheduled from 1.0 down to 0.5 across epochs."
+        "title": "Adding attention to the recurrent decoder",
+        "body": "I compute alignment scores from decoder and encoder states and mask source padding before the softmax. At each decoding step the model combines the weighted context vector with the decoder input."
       },
       {
-        "title": "Build full Transformer architectures from scratch by hand",
-        "body": "I built the complete Transformer architecture from basic PyTorch tensor operations with zero nn.Transformer or nn.MultiheadAttention calls. The implementation includes custom scaled dot-product attention (Q·Kᵀ/√d_k), lower-triangular causal attention masking, multi-head linear split/merge projections, LayerNorm, residual connections, and position-wise Feed-Forward Networks (d → 4d → d). The fourth notebook implements a full encoder–decoder Transformer (3 encoder layers, 3 decoder layers) pairing bidirectional self-attention with causal decoder self-attention and cross-attention, driving an autoregressive greedy decoding loop from SOS to EOS."
+        "title": "Implementing attention and masking in the Transformer notebooks",
+        "body": "I implemented the attention projections, causal masks and cross-attention in PyTorch. In the encoder–decoder notebook, each decoder layer attends to earlier target tokens and to the source representation before the next token is selected."
       }
     ],
-    "outcome": "All four hand-coded architectures compile, execute, and train cleanly. The custom Bahdanau attention model reduced training loss from 10.80 to 1.47 over 5 smoke-test epochs. The custom from-scratch encoder–decoder Transformer converged to loss 0.000572 on a synthetic sentence pair in 10 epochs. Automated unit tests rigorously verify tensor shapes, attention weight normalization (summing to 1.0), padding masking, and causal lower-triangular mask enforcement.",
-    "limits": "This is an architectural lab built from scratch to study sequence mechanics, not a competitive production translation engine. Tokenization is word-level (no subword BPE/SentencePiece) and the full 239k Tatoeba corpus was not trained to convergence due to compute limits, so no published BLEU benchmarks are claimed.",
+    "outcome": "The notebooks include smoke tests for model updates on small inputs. These check the mechanics of the implementation. A held-out translation evaluation would be needed for a claim about translation quality.",
+    "limits": "The notebooks use word-level tokenization. The full corpus was not trained to convergence and there is no held-out BLEU score.",
     "facts": [
       {
         "label": "Implementation",
-        "value": "100% from scratch by hand (no nn.Transformer)"
+        "value": "nn.LSTM recurrent layers and custom attention"
       },
       {
         "label": "Architectures",
@@ -561,7 +581,7 @@ export const projects: Project[] = [
       },
       {
         "label": "Framework",
-        "value": "PyTorch (basic tensor primitives)"
+        "value": "PyTorch"
       }
     ]
   },
@@ -569,19 +589,18 @@ export const projects: Project[] = [
     "slug": "word2vec-from-scratch",
     "category": "Machine learning foundations",
     "title": "Word2Vec from scratch",
-    "summary": "Implemented both Continuous Bag-of-Words (CBOW) and Skip-gram algorithms entirely from scratch by hand in PyTorch—without using gensim.models.Word2Vec or pre-packaged embedding packages—to study how context-based objectives shape semantic representations. Uses 2D embedding spaces for direct geometric visualization of vector convergence.",
-    "role": "Independent implementation from scratch by hand",
+    "summary": "A PyTorch notebook comparing the CBOW and Skip-gram objectives on a small corpus. The model uses two embedding dimensions so word coordinates can be plotted directly.",
+    "role": "Implemented the training examples and model objectives",
     "stack": [
-      "PyTorch (from scratch)",
+      "PyTorch",
       "NLTK",
       "Gensim",
       "Python"
     ],
     "status": "Public code",
     "repo": "https://github.com/youcef-ach/word2vec_from_scratch",
-    "lead": "I built both fundamental Word2Vec training objectives—Skip-gram and Continuous Bag-of-Words (CBOW)—completely from scratch by hand in PyTorch without using any embedding libraries or gensim.models.Word2Vec. The entire pipeline, from raw text windowing to embedding layer optimization, is hand-coded. The models use 2-dimensional embeddings so that the geometric migration of word vectors during training can be plotted directly without lossy dimensionality reduction.",
-    "context": "Word2Vec models learn dense semantic vector spaces by formulating unsupervised text prediction tasks. Skip-gram predicts surrounding context words given a target center word, while CBOW predicts the center word from the average of surrounding context words. Instead of calling high-level embedding packages, this project implements every stage manually: sentence tokenization (NLTK), vocabulary mapping (Gensim corpora.Dictionary), sentence-aware sliding window dataset generation, and linear embedding projection matrices.",
-    "problem": "Pre-packaged embedding libraries like Gensim or FastText treat vector training as a black box, hiding how loss optimization actually separates or clusters word vectors in Euclidean space. Building both objectives from scratch by hand reveals the exact gradient dynamics, the impact of context window size, and how distinct objectives organize semantic space.",
+    "lead": "I implemented sentence-aware context windows and the CBOW and Skip-gram objectives in PyTorch. I used NLTK for tokenization, Gensim for the vocabulary and two-dimensional embeddings so individual token coordinates could be inspected.",
+    "problem": "CBOW predicts a centre word from its neighbours. Skip-gram predicts neighbours from the centre word. I wanted to trace how one sentence becomes two different sets of training examples.",
     "decisions": [
       {
         "title": "Build sentence-aware sliding window generator by hand",
@@ -592,16 +611,16 @@ export const projects: Project[] = [
         "body": "Instead of high-dimensional embeddings (e.g. 100D–300D) that require lossy dimensionality reduction like PCA or t-SNE to visualize, I configured both models with 2-dimensional embedding spaces. This allows direct plotting of word vector coordinates (x, y) before and after training, making the geometrical displacement driven by semantic co-occurrence directly visible."
       },
       {
-        "title": "Implement and compare both CBOW and Skip-gram from scratch",
-        "body": "Both architectures are coded from scratch using basic embedding lookup and linear projection layers trained with cross-entropy loss and Adam/SGD. On the benchmark text corpus, CBOW averaged context embeddings before projecting to vocabulary logits, converging to ~0.7 loss, while Skip-gram independently evaluated each context word, converging to ~2.7 loss."
+        "title": "Constructing the two objectives",
+        "body": "CBOW averages the context representations before projection to vocabulary scores. Skip-gram uses the centre representation to score the neighbouring tokens."
       }
     ],
-    "outcome": "Both hand-implemented objectives run, train, and produce 2D embedding coordinates that can be visually tracked from random initialization to converged semantic positions. The project provides an inspectable, transparent demonstration of representation learning from first principles.",
-    "limits": "Built as an educational deep-dive from scratch on a small corpus (62 unique tokens). It uses full softmax rather than negative sampling (hierarchical softmax), and does not claim semantic coverage of large web-scale corpora.",
+    "outcome": "The notebook shows how training examples are constructed, how each loss is calculated and how embedding coordinates can be plotted.",
+    "limits": "The example uses a small corpus and full softmax. The public notebook has no saved run outputs. A repeatable environment and exported training results are still needed to compare outcomes.",
     "facts": [
       {
         "label": "Implementation",
-        "value": "100% from scratch by hand (no Word2Vec library)"
+        "value": "PyTorch CBOW and Skip-gram objectives"
       },
       {
         "label": "Architectures",
@@ -825,7 +844,7 @@ export const projects: Project[] = [
       },
       {
         "title": "Correct conclusions when the saved results disagree",
-        "body": "The historical report’s TreasureGrid narrative claimed 100% success. The original result files contradict it: configuration means range from 0% to 11.7%. The corrected results table preserves those failures, and the original report remains labelled as a historical submission."
+        "body": "The course report described TreasureGrid as solved. On checking the archived evaluations, I found zero successes on v0. On v1 the best dueling configuration reached the goal in 7 of 60 evaluation episodes across three seeds. The repository includes both the course report and the correction."
       }
     ],
     "outcome": "All 90 archived files pass provenance, evaluation-count and stored-mean checks. Five tests exercise the actual core implementation. Control performance varies with the configuration; Pong stays near −21 return, and TreasureGrid remains weak under the recorded budgets.",
@@ -924,7 +943,7 @@ export const projects: Project[] = [
   },
   {
     "slug": "tourvisto-ai-travel",
-    "category": "Full-stack AI web product",
+    "category": "Full-stack web development",
     "title": "Tourvisto AI travel planner",
     "summary": "A full-stack travel agency & AI itinerary planner in React 19, Django REST, Syncfusion charts, and server-side Gemini generation behind JWT authentication.",
     "role": "Full-stack developer — Django REST backend, Gemini API proxy, React dashboard",
@@ -940,7 +959,7 @@ export const projects: Project[] = [
     "repo": "https://github.com/youcef-ach/touristic-agency-dashboard",
     "liveUrl": {
       "url": "https://touristic-agency-dashboard.vercel.app",
-      "label": "Open live frontend"
+      "label": "Open frontend sign-in"
     },
     "evidenceImages": [
       {
@@ -951,7 +970,7 @@ export const projects: Project[] = [
         "height": 416
       }
     ],
-    "lead": "I built Tourvisto end-to-end as a full-stack product combining a Django REST API with a React dashboard and an authenticated AI itinerary generation endpoint backed by Gemini and Unsplash.",
+    "lead": "I implemented Tourvisto from a supplied interface design, then reviewed the tutorial to compare approaches. My implementation connects a React dashboard to a Django REST backend for trip records and authenticated itinerary generation.",
     "problem": "Exposing LLM provider keys on a client SPA leaks credentials, and raw LLM responses often break nested day-by-day database writes if returned unvalidated.",
     "decisions": [
       {
@@ -964,7 +983,7 @@ export const projects: Project[] = [
       }
     ],
     "outcome": "Full-stack React 19 + Django REST platform supporting account registration, JWT authentication, saved trip browsing, and server-validated itinerary creation.",
-    "limits": "Live Gemini generation requires configuring a funded GEMINI_API_KEY in backend environment variables; the hosted Vercel deployment serves the React client.",
+    "limits": "The hosted link opens the frontend sign-in page. Running itinerary generation requires a configured backend and Gemini access.",
     "facts": [
       { "label": "Frontend", "value": "React 19 + Vite + Syncfusion/AntD" },
       { "label": "Backend", "value": "Django REST + SimpleJWT" },
@@ -987,7 +1006,7 @@ export const projects: Project[] = [
     ],
     "status": "Public code · Interface study · 2024–2025",
     "repo": "https://github.com/youcef-ach/apple",
-    "lead": "Developed early in my React and WebGL progression, this project explores timeline-synchronized 3D hardware presentation in the browser using React Three Fiber, Drei Views, physically based materials (GLB meshes), dynamic Lightformer rigs, and GSAP scroll animations.",
+    "lead": "I implemented this interface from a supplied iPhone design, then reviewed the tutorial to compare approaches. I used React Three Fiber and Drei to manage the two device views, with GSAP controlling scroll and size transitions.",
     "problem": "Rendering multiple interactive 3D viewport states synced cleanly with DOM scroll timelines without tearing down WebGL shader contexts or blocking UI interactions.",
     "decisions": [
       {
@@ -1000,7 +1019,7 @@ export const projects: Project[] = [
       }
     ],
     "outcome": "Interactive 3D product scene supporting multi-finish material switching, size transitions, video carousel state, and responsive Tailwind styling.",
-    "limits": "Unofficial interface study using third-party showcase assets for WebGL/GSAP practice; included Node checks cover config constants rather than WebGL frame-rates.",
+    "limits": "This unofficial study uses third-party design and showcase assets. The source includes controls for changing size and finish and checks for configuration values. Frame rate was not measured.",
     "facts": [
       { "label": "3D stack", "value": "Three.js r168 + React Three Fiber" },
       { "label": "Animation", "value": "GSAP ScrollTrigger timelines" },
@@ -1010,20 +1029,122 @@ export const projects: Project[] = [
 ];
 
 export const community = [
-  { image: 'media/evidence/welcome_day_speaking.webp', width: 1080, height: 1080, eyebrow: 'INGENIUMS \u00b7 2024\u20132025', title: 'Elected Vice President & Season Kickoff', body: 'Elected Vice President leading 100+ active members at ESI-SBA. Established the annual roadmap across 10 major technical and cultural events, and launched the season addressing incoming students on Welcome Day.', alt: 'Youcef Achouri speaking on stage at Welcome Day' },
-  { image: 'media/evidence/lc_hack_team.webp', width: 1080, height: 1080, eyebrow: 'Internal Hackathon \u00b7 ESI-SBA', title: 'LCHack Campus Sprint', body: 'Organized a high-tempo internal hackathon for ESI-SBA engineering students, creating intensive problem-solving tracks to foster rapid software prototyping and algorithmic collaboration.', alt: 'Youcef Achouri with the club leadership team at LCHack' },
-  { image: 'media/evidence/ingecode_sponsor_ceo.webp', width: 1440, height: 1440, eyebrow: 'Industry Partnership \u00b7 Algorithmic Contest', title: 'IngeCode & DC Security Partnership', body: 'Secured corporate sponsorship with the CEO of DC Security, providing industry exposure for student competitors and awarding top algorithmic problem solvers.', alt: 'Youcef Achouri in discussion with the CEO of DC Security at IngeCode' },
-  { image: 'media/evidence/amazigh_day_director.webp', width: 1439, height: 1151, eyebrow: 'Campus Heritage \u00b7 Leadership', title: 'Amazigh Day with School Leadership', body: 'Represented the student body before university administration, guiding the School Director and visiting personalities through regional cultural exhibits and stands.', alt: 'Youcef Achouri accompanying the school director at Amazigh Day 6.0' },
-  { image: 'media/evidence/ingehack_youth_center.webp', width: 1440, height: 1152, eyebrow: 'National Hackathon \u00b7 Algiers', title: 'IngeHack at Maison de Jeunes', body: 'Led the first INGENIUMS generation to conduct a national hackathon in Algiers at Maison de Jeunes Abderrahmane La\u00e2la; managed inter-wilaya logistics, school rector approvals, and hosted Ministry of Youth representatives.', alt: 'Youcef smiling with his vice president badge at the Ingehack event at Maison de Jeunes' },
-  { image: 'media/evidence/ingeneer_second_board.webp', width: 1440, height: 1152, eyebrow: 'Flagship Innovation Fair', title: 'Ingeneer 2.0 Exhibition', body: 'Directed ESI-SBA\u2019s annual flagship engineering competition with Transformatek; oversaw jury panels, student project exhibitions, and the final award ceremony\u2014capping 10 events across the mandate.', alt: 'Youcef Achouri with the INGENIUMS executive board and event manager at Ingeneer 2.0' },
-  { image: 'media/evidence/alphabit_workshop.webp', width: 1440, height: 960, eyebrow: 'Technical Speaker & Instructor', title: 'Conducting Developer Workshops', body: 'Regularly conduct hands-on software workshops and developer sessions for engineering students, recently delivering a technical workshop with Alphabit Club at ESI-SBA.', alt: 'Youcef Achouri conducting a technical developer workshop' },
-  { image: 'media/evidence/abderrahmane_laala_platform.webp', width: 1440, height: 1080, eyebrow: 'Civic Tech \u00b7 Algiers', title: 'National Youth Platform Collaboration', body: 'Collaborating with Maison de Jeunes Abderrahmane La\u00e2la in Algiers on an upcoming national youth digital platform across multiple working sessions; contributed to Afrobot, Jisr Noumouw, and Sahra Tech.', alt: 'Team working session for the youth platform project at Maison de Jeunes Abderrahmane Laala' },
-  { image: 'media/evidence/ingeneer_first_demo.webp', width: 1080, height: 608, eyebrow: 'Learning Community \u00b7 2023\u20132024', title: 'Bootcamps & Project Demonstrations', body: 'Organized full-day LC bootcamps and invited industry mentors; demonstrated student engineering projects to faculty and external guests at Ingeneer 1.0 and ESI Showcase.', alt: 'Youcef explaining a project to visitors at the Ingeneer 1.0 demo table' },
-  { image: 'media/evidence/art_manchour_exhibition.webp', width: 1080, height: 1080, eyebrow: 'Campus Culture & Arts', title: 'Art Manchour Exhibition', body: 'Contacted and invited artists, coordinated the event as vice president, and accompanied school leaders and invited personalities through the exhibition.', alt: 'An artist presenting work to students at Art Manchour 2.0' },
+  {
+    image: "media/evidence/welcome_day_speaking.webp",
+    width: 1080,
+    height: 1080,
+    group: "Student leadership",
+    eyebrow: "INGENIUMS · 2024–2025",
+    title: "Vice president of INGENIUMS",
+    body: "I introduced the club to incoming students on Welcome Day. During my term, our board coordinated a programme of ten technical and cultural events.",
+    alt: "Youcef addressing incoming students on Welcome Day",
+    featured: true,
+  },
+  {
+    image: "media/evidence/ingehack_youth_center.webp",
+    width: 1440,
+    height: 1152,
+    group: "Student leadership",
+    eyebrow: "IngeHack 4 · Algiers · February 2025",
+    source: "https://www.esi-sba.dz/fr/index.php/evenements-calendar/ingehack-4-0/",
+    title: "Taking IngeHack to Algiers",
+    body: "I worked with the INGENIUMS board to organize our national cybersecurity competition at Maison de Jeunes Abderrahmane Laâla. We coordinated with the youth centre and our school to hold the event off campus.",
+    alt: "Youcef at the IngeHack venue in Algiers",
+    featured: true,
+  },
+  {
+    image: "media/evidence/alphabit_workshop.webp",
+    width: 1440,
+    height: 960,
+    group: "Teaching and demonstrations",
+    eyebrow: "AlphaBit Club · ESI-SBA",
+    title: "Introducing new students to AI",
+    body: "I taught an introductory theory workshop using real-world examples. We covered linear, polynomial and logistic regression, decision trees, and how a feedforward network learns through activations, loss, forward passes and backpropagation. I closed with a brief introduction to convolutional and recurrent networks.",
+    alt: "Youcef explaining introductory AI concepts at the board during the AlphaBit workshop",
+    featured: true,
+  },
+  {
+    image: "media/evidence/ingeneer_first_demo.webp",
+    width: 1080,
+    height: 608,
+    group: "Teaching and demonstrations",
+    eyebrow: "INGENIUMS Learning Community · 2023–2024",
+    title: "Bootcamps and student project demonstrations",
+    body: "As a Learning Community member, I helped organize bootcamps and invite mentors. I presented student projects to visitors at Ingeneer 1.0 and ESI Showcase.",
+    alt: "Youcef explaining a project to visitors at Ingeneer 1.0",
+    featured: false,
+  },
+  {
+    image: "media/evidence/lc_hack_team.webp",
+    width: 1080,
+    height: 1080,
+    group: "Student leadership",
+    eyebrow: "INGENIUMS · Campus hackathon",
+    title: "LCHack",
+    body: "I helped organize this internal hackathon for engineering students at ESI-SBA.",
+    alt: "The club team at LCHack",
+    featured: false,
+  },
+  {
+    image: "media/evidence/ingecode_sponsor_ceo.webp",
+    width: 1440,
+    height: 1440,
+    group: "Student leadership",
+    eyebrow: "INGENIUMS · Programming competition",
+    title: "IngeCode",
+    body: "I showed the contest to the event sponsor, DC Security, and presented the second-place prize to the winning team in that category.",
+    alt: "Discussion at IngeCode with a representative of DC Security",
+    featured: false,
+  },
+  {
+    image: "media/evidence/ingeneer_second_board.webp",
+    width: 1440,
+    height: 1152,
+    group: "Student leadership",
+    eyebrow: "INGENIUMS and Transformatek",
+    title: "Ingeneer 2.0",
+    body: "Our board co-organized the engineering exhibition with Transformatek. I presented an award to Team Double 7 at the closing ceremony.",
+    alt: "Members of the organizing team at Ingeneer 2.0",
+    featured: false,
+  },
+  {
+    image: "media/evidence/amazigh_day_director.webp",
+    width: 1439,
+    height: 1151,
+    group: "Culture and civic work",
+    eyebrow: "INGENIUMS · January 2025",
+    source: "https://www.esi-sba.dz/fr/index.php/evenements-calendar/amazigh-day-6-0/",
+    title: "Amazigh Day",
+    body: "I invited students from different Amazigh regions to present their cultures and guided school staff through their exhibits.",
+    alt: "A visit to the student exhibits on Amazigh Day",
+    featured: false,
+  },
+  {
+    image: "media/evidence/art_manchour_exhibition.webp",
+    width: 1080,
+    height: 1080,
+    group: "Culture and civic work",
+    eyebrow: "INGENIUMS · Arts exhibition",
+    title: "Art Manchour",
+    body: "I contacted artists, invited them to exhibit and accompanied visitors through the exhibition.",
+    alt: "An artist presenting work at Art Manchour",
+    featured: false,
+  },
+  {
+    image: "media/evidence/abderrahmane_laala_platform.webp",
+    width: 1440,
+    height: 1080,
+    group: "Culture and civic work",
+    eyebrow: "Maison de Jeunes Abderrahmane Laâla · Algiers",
+    title: "Youth centre collaboration",
+    body: "I joined working sessions on a proposed youth platform and contributed to activities around Afrobot, Jisr Noumouw and Sahra Tech.",
+    alt: "Working session with the youth centre team in Algiers",
+    featured: false,
+  },
 ];
 
 export const awards = [
   { title: 'DevFest Hackathon', year: '2023', result: '2nd place', detail: 'Team Infinity \u00b7 GDG Sidi Bel Abb\u00e8s', image: 'media/evidence/dev_fest_team.webp', width: 720, height: 721 },
-  { title: 'NCS Hack 3.0', year: '2026', result: '3rd place', detail: 'Team Spooka (3rd of 25 teams) \u00b7 NiT Computer Society Club', image: 'media/evidence/ncs_hack_spooka_poster.webp', width: 3277, height: 4096, projectSlug: 'operations-intelligence-hub' },
+  { title: 'NCS Hack 3.0', year: '2026', result: '3rd place', detail: 'Team Spooka placed third of 25 teams. I implemented the hub’s orchestration.', image: 'media/evidence/ncs_hack_spooka_poster.webp', width: 3277, height: 4096, projectSlug: 'operations-intelligence-hub' },
   { title: 'ForsaTIC Hackathon', year: '2024', result: 'Participant', detail: 'ESI-SBA delegation \u00b7 ENSIA, Algiers', image: 'media/evidence/forsatik_team.webp', width: 900, height: 1200 },
 ];

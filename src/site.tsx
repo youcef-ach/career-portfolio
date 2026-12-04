@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { awards, community, projects } from './data';
 import type { Project } from './data';
 import { Figure } from './figures';
-import { additionalWork, appliedAiWork, archiveGroups, identity, profiles, spatialWork } from './profiles';
+import { appliedAiWork, archiveGroups, identity, profiles, spatialWork } from './profiles';
 import type { Profile } from './profiles';
 import { RealModelEvidence } from './real-model-evidence';
 
 const general = profiles[0];
+const totalArchiveEntries = archiveGroups.reduce((sum, group) => sum + group.items.length, 0);
 const profilePath = (profile: Profile) => profile.slug ? `focus/${profile.slug}/` : '';
 
 function Arrow({ direction = 'right' }: { direction?: 'right' | 'up' | 'down' | 'left' }) {
@@ -35,7 +36,7 @@ function Footer({ base }: { base: string }) {
   return <footer className="footer" id="contact">
     <div className="container">
       <div className="footer-content">
-        <div><p className="eyebrow">Get in touch</p><h2>Let’s talk.</h2><p>Available from January 2027 for a final-year internship with flexible duration. I’m open to opportunities worldwide, including Europe, the Americas, China and Japan. I prefer working on site. For France, I’m available remotely.</p></div>
+        <div><p className="eyebrow">Get in touch</p><h2>Let’s talk.</h2><p>Seeking a five- to six-month final-year research or R&D internship from January 2027. I’m based in Algeria and open to international placements. I can relocate to France, subject to the internship agreement and travel formalities.</p></div>
         <div className="footer-links"><a className="email-link" href={`mailto:${identity.email}`}>{identity.email} <Arrow direction="up" /></a><div className="social-links"><a href={identity.github}>GitHub <Arrow direction="up" /></a><a href={identity.linkedin}>LinkedIn <Arrow direction="up" /></a><a href={`${base}resume/`}>CV (EN / FR) <Arrow direction="right" /></a></div></div>
       </div>
       <div className="footer-end"><span>{identity.name} · Algeria</span><a href="#top">Back to top ↑</a></div>
@@ -53,10 +54,10 @@ function ProfileNav({ base, active }: { base: string; active: Profile }) {
 function Hero({ base, profile }: { base: string; profile: Profile }) {
   return <section className="hero container" aria-labelledby="intro-title">
     <div className="hero-content">
-      <p className="eyebrow hero-eyebrow"><span></span> {profile.slug ? profile.title : 'State Engineer & Master\'s Candidate · AI & Data Science · ESI-SBA'}</p>
+      <p className="eyebrow hero-eyebrow"><span></span> {profile.slug ? profile.title : 'State Engineer & Master\'s Candidate · AI & Data Sciences · ESI-SBA'}</p>
       <h1 id="intro-title">Achouri<br /><em>Youcef Islem.</em></h1>
       <p className="hero-intro">{profile.statement}</p>
-      <div className="actions"><Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>Download CV</Download><a className="button button-outline" href="#work">View work <Arrow /></a></div>
+      <div className="actions"><Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>Download CV</Download>{profile === general ? <a className="button button-outline" href={`${base}demos/virtual-staging/`}>Try the virtual staging demo <Arrow /></a> : <a className="button button-outline" href="#work">View work <Arrow /></a>}</div>
       <p className="availability"><span aria-hidden="true" /> Seeking a final-year research or R&D internship (PFE) · January 2027</p>
     </div>
     <figure className="hero-portrait">
@@ -85,9 +86,9 @@ function ProjectRow({ project, base }: { project: Project; base: string }) {
 
 function Work({ base, profile }: { base: string; profile: Profile }) {
   const selected = profile.projects.map(slug => projects.find(project => project.slug === slug)!);
-  const supporting = (profile === general ? additionalWork : profile.slug === 'software-spatial' ? spatialWork : profile.slug === 'applied-ai' ? appliedAiWork : []).filter(item => !profile.projects.some(slug => slug === item.projectSlug));
+  const supporting = (profile.slug === 'software-spatial' ? spatialWork : profile.slug === 'applied-ai' ? appliedAiWork : []).filter(item => !profile.projects.some(slug => slug === item.projectSlug));
   return <section id="work" className="container section work" aria-labelledby="work-title">
-    <SectionHeading id="work-title" label="01 / Projects" title="Selected work">{profile.slug ? profile.description : 'Industrial digital twins, spatial AI, multi-agent systems, and deep learning research.'}</SectionHeading>
+    <SectionHeading id="work-title" label="01 / Projects" title="Selected work">{profile.slug ? profile.description : 'Field capture at Azurid, an interactive staging demo, a speech modelling experiment and multi-agent conflict resolution.'}</SectionHeading>
     {selected.map(project => <ProjectRow project={project} base={base} key={project.slug} />)}
     {supporting.length > 0 && <div className="additional-work"><h3>More work</h3><ul>{supporting.map(project => {
       const href = project.projectSlug ? `${base}work/${project.projectSlug}/` : project.href;
@@ -96,10 +97,10 @@ function Work({ base, profile }: { base: string; profile: Profile }) {
     <div className="archive-band" id="archive">
       <div className="archive-band-head">
         <div>
-          <p className="eyebrow">Complete Progression · 2023 – 2026</p>
-          <h3>Every project, from hand-coded UIs to 3D AI</h3>
+          <p className="eyebrow">Complete Progression · 2023 – 2026 · {totalArchiveEntries} entries</p>
+          <h3>Project archive</h3>
         </div>
-        <a className="button button-outline" href={`${base}archive/`}>Browse full archive (26 projects) <Arrow /></a>
+        <a className="button button-outline" href={`${base}archive/`}>Browse the project archive <Arrow /></a>
       </div>
       <div className="archive-pillars">{archiveGroups.map(group => <article key={group.id} className="archive-pillar">
         <p className="eyebrow">{group.eyebrow}</p>
@@ -114,15 +115,41 @@ function Work({ base, profile }: { base: string; profile: Profile }) {
 function Community({ base }: { base: string }) {
   return <section id="community" className="section community" aria-labelledby="community-title">
     <div className="container">
-      <SectionHeading id="community-title" label="02 / Community" title="Beyond the lab">Executive club leadership, developer workshops, civic tech in Algiers, and national hackathons.</SectionHeading>
-      <div className="community-grid">{community.map((story, i) => <article key={story.title} className={`community-story community-story-${i + 1}`}>
+      <SectionHeading id="community-title" label="Community" title="Leadership and teaching" />
+      <div className="community-grid">{community.filter(story => story.featured).map(story => <article key={story.title} className="community-story">
         <figure><img src={`${base}${story.image}`} width={story.width} height={story.height} loading="lazy" decoding="async" alt={story.alt} /></figure>
         <div><p className="eyebrow">{story.eyebrow}</p><h3>{story.title}</h3><p>{story.body}</p></div>
       </article>)}</div>
-      <div className="awards"><h3>Competitions</h3><div className="award-grid">{awards.map(award => <article key={award.title} className="award">
-        <div className="award-meta"><span>{award.result}</span><time>{award.year}</time></div><h4>{award.projectSlug ? <a href={`${base}work/${award.projectSlug}/`}>{award.title}</a> : award.title}</h4><p>{award.detail}</p>
-        <details className="photo-disclosure"><summary>Event photo <Arrow direction="down" /></summary><img src={`${base}${award.image}`} alt={`Photograph from ${award.title}`} width={award.width} height={award.height} loading="lazy" decoding="async" /></details>
-      </article>)}</div></div>
+      <a className="text-link" href={`${base}archive/#community-record`}>Club roles, competitions and events <Arrow /></a>
+    </div>
+  </section>;
+}
+
+function CommunityArchive({ base }: { base: string }) {
+  const groups = Array.from(new Set(community.map(story => story.group)));
+  return <section id="community-record" className="archive-group" aria-labelledby="record-title">
+    <div className="section-head"><h2 id="record-title">Clubs, teaching and events</h2></div>
+    <p className="club-timeline">I joined GDG Sidi Bel Abbès as a marketing member in 2022–2023. In 2023–2024 I helped run bootcamps in the INGENIUMS Learning Community. I then served as the club’s elected vice president in 2024–2025.</p>
+    {groups.map(group => <div className="record-group" key={group}><h3>{group}</h3>
+      {community.filter(story => story.group === group).map(story => <article className="record-entry" key={story.title}>
+        <div><h4>{story.title}</h4><p className="record-meta">{story.eyebrow}</p></div>
+        <div><p>{story.body}</p>{story.source && <a className="text-link" href={story.source}>School event record <Arrow direction="up" /></a>}<details className="photo-disclosure"><summary>Event photo <Arrow direction="down" /></summary><img src={`${base}${story.image}`} alt={story.alt} width={story.width} height={story.height} loading="lazy" /></details></div>
+      </article>)}</div>)}
+    <div className="record-group"><h3>Hackathon results and participation</h3>
+      {[...awards].sort((a, b) => b.year.localeCompare(a.year)).map(award => <article className="record-entry" key={award.title}>
+        <div><h4>{award.projectSlug ? <a href={`${base}work/${award.projectSlug}/`}>{award.title}</a> : award.title}</h4><p className="record-meta">{award.year} · {award.result}</p></div>
+        <div><p>{award.detail}</p><details className="photo-disclosure"><summary>Event evidence <Arrow direction="down" /></summary><img src={`${base}${award.image}`} alt={`${award.title} event record`} width={award.width} height={award.height} loading="lazy" /></details></div>
+      </article>)}
+    </div>
+    <div className="record-group"><h3>Industry exhibitions</h3>
+      <article className="record-entry">
+        <div><h4>SITP · Algiers</h4><p className="record-meta">November 2026 · Exhibitor</p></div>
+        <div>
+          <p>As CTO and co-founder of Azurid, I demonstrated <a href={`${base}work/azuridtwinup/`}>AzuridTwinUp</a> live to visitors at our stand at the 21st International Public Works Fair (SITP), showing how drone and terrestrial captures become 3D terrain models, orthophotos, and browser inspection layers.</p>
+          <details className="photo-disclosure"><summary>Stand photo <Arrow direction="down" /></summary><img src={`${base}media/evidence/azurid_sitp_stand.webp`} alt="Youcef Achouri seated at Azurid’s exhibition stand at SITP Algiers in November 2026 beside a screen showing AzuridTwinUp’s 3D corridor terrain model and the Azurid Prod banner" width={1200} height={989} loading="lazy" /></details>
+        </div>
+      </article>
+      <article className="record-entry"><div><h4>BATIWEST · Oran</h4><p className="record-meta">October 2026 · Visitor</p></div><div><p>I attended the construction exhibition at the Oran Convention Centre.</p></div></article>
     </div>
   </section>;
 }
@@ -130,8 +157,11 @@ function Community({ base }: { base: string }) {
 function About({ base }: { base: string }) {
   return <section id="about" className="container section about" aria-labelledby="about-title">
     <SectionHeading id="about-title" label="03 / Background" title="About me" />
-    <div className="about-grid"><div className="about-copy"><h3>Engineering, from the model to the interface.</h3><p>I’m a final-year State Engineer and Master’s student at ESI-SBA, specializing in {identity.specialty}. My work connects professional field capture (terrestrial LiDAR, drone photogrammetry) with spatial software and 3D computer vision. Alongside building industrial digital twins at Azurid, I study and test neural scene representations (3D Gaussian Splatting, 2DGS, SuGaR) and feed-forward 3D foundation models (COLMAP, DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything).</p><p>From February to May 2026, I led an institutional AI/GIS project team and implemented its Arabic extraction module. Earlier, during a placement at Algérie Télécom in Batna from 1 to 30 September 2025, I studied fibre-optic and 5G network principles and explored potential AI applications for telecommunications development.</p><p>My engineering background spans early hand-coded React/Tailwind interfaces, React Three Fiber 3D showcases, and full-stack Django/NestJS platforms up to Deep Learning and spatial AI. Serving as Vice President of INGENIUMS also taught me to communicate technical systems clearly and lead student engineering events.</p><div className="about-links"><a className="text-link" href={`${base}resume/`}>View CVs (English &amp; Français) <Arrow /></a><a className="text-link" href={`${base}archive/`}>Complete archive (2023–2026) <Arrow /></a></div></div>
-      <dl className="about-facts"><div><dt>Education</dt><dd>{identity.school}</dd><dd>State Engineer & Master’s degree in progress</dd><dd>Expected graduation · 2027</dd></div><div><dt>Based in</dt><dd>Algeria</dd></div><div><dt>Languages</dt><dd>Arabic · Native</dd><dd>English and French · Fluent</dd></div><div><dt>Tools I use</dt><dd>Python, PyTorch, NumPy, COLMAP, 3DGS, 2DGS, SuGaR, DUSt3R, MASt3R, VGGSfM, VGGT, MapAnything, Agisoft Metashape, RealityScan, CloudCompare, MeshLab, QGIS, TypeScript, React, React Three Fiber, Three.js, Babylon.js, NestJS, FastAPI, Django, Docker and Git</dd></div></dl>
+    <div className="about-grid"><div className="about-copy"><h3>From field capture to a 3D viewer</h3>
+      <p>I’m a final-year engineering and Master’s student at ESI-SBA, specializing in {identity.specialty}. As CTO and co-founder of Azurid, I work on photogrammetry and the browser tools used to inspect the resulting models. I also study learned reconstruction methods and Gaussian splatting.</p>
+      <p>From February to May 2026, I led a fourth-year AI/GIS project team and implemented its Arabic extraction module. During an earlier placement at Algérie Télécom in Batna in September 2025, I studied fibre-optic and 5G network principles.</p>
+      <div className="about-links"><a className="text-link" href={`${base}resume/`}>English and French CVs <Arrow /></a><a className="text-link" href={`${base}archive/`}>Project and community archive <Arrow /></a></div></div>
+      <dl className="about-facts"><div><dt>Education</dt><dd>{identity.school}</dd><dd>State Engineer’s and Master’s degrees in progress</dd><dd>Expected graduation · 2027</dd></div><div><dt>Based in</dt><dd>Sidi Bel Abbès, Algeria</dd></div><div><dt>Languages</dt><dd>Arabic · Native</dd><dd>French · TCF C2 (2026)</dd><dd>English · Professional working proficiency</dd></div><div><dt>Tools I use</dt><dd>Python, PyTorch, NumPy, Metashape, RealityScan, QGIS, TypeScript, Three.js, Babylon.js and NestJS</dd></div></dl>
     </div>
   </section>;
 }
@@ -173,7 +203,11 @@ function CaseStudy({ project, base }: { project: Project; base: string }) {
             <figcaption>Interactive furniture placement · synthetic room</figcaption>
           </figure>
         </>}
-        {project.evidenceImages?.map(evidence => <figure key={evidence.path} className={`case-evidence${evidence.width < evidence.height ? ' case-evidence-portrait' : ''}`}><img src={`${base}${evidence.path}`} alt={evidence.alt} width={evidence.width} height={evidence.height} loading="lazy" decoding="async" /><figcaption>{evidence.caption}</figcaption></figure>)}
+        {project.evidenceImages && project.evidenceImages.length > 0 && (
+          <div className={project.evidenceImages.length > 1 ? 'case-evidence-grid' : undefined}>
+            {project.evidenceImages.map(evidence => <figure key={evidence.path} className={`case-evidence${evidence.width < evidence.height ? ' case-evidence-portrait' : ''}`}><img src={`${base}${evidence.path}`} alt={evidence.alt} width={evidence.width} height={evidence.height} loading="lazy" decoding="async" /><figcaption>{evidence.caption}</figcaption></figure>)}
+          </div>
+        )}
       </section>
       <section id="limits"><p className="eyebrow">04</p><h2>Limits</h2><p>{project.limits}</p></section>
       {project.walkthrough && <section id="walkthrough"><h2>AzuridTwinUp walkthrough</h2><p>Watch the earlier viewer demonstration or email me to discuss the architecture and acquisition workflow.</p><div className="actions"><a className="button button-solid" href={`mailto:${identity.email}?subject=AzuridTwinUp%20project%20discussion`}>Discuss the project <Arrow direction="up" /></a></div><p>The demonstration covers viewer behaviour. A technical discussion can also cover LiDAR and image acquisition, panorama and mesh alignment, coordinate qualification and processing choices.</p>{project.walkthroughMedia ? <>
@@ -182,7 +216,14 @@ function CaseStudy({ project, base }: { project: Project; base: string }) {
           <source src={`${base}${project.walkthroughMedia.path}`} type="video/mp4" />
         </video>
         <details className="walkthrough-transcript"><summary>Read the walkthrough transcript</summary><ol>{project.walkthroughMedia.transcript.map(line => <li key={line}>{line}</li>)}</ol></details>
-      </> : <p>Get in touch to discuss the viewer and the engineering behind it.</p>}</section>}</div>
+      </> : <p>Get in touch to discuss the viewer and the engineering behind it.</p>}
+      {project.exhibitionMedia && <div id="exhibition" className="walkthrough-exhibition">
+        <h3>{project.exhibitionMedia.heading}</h3>
+        <p>{project.exhibitionMedia.description}</p>
+        <video className="case-walkthrough" controls muted playsInline preload="none" poster={`${base}${project.exhibitionMedia.poster}`} aria-label={project.exhibitionMedia.ariaLabel}>
+          <source src={`${base}${project.exhibitionMedia.path}`} type="video/mp4" />
+        </video>
+      </div>}</section>}</div>
     </div>
     <div className="related"><h2>More case studies</h2><ul>{others.map(other => <li key={other.slug}><a href={`${base}work/${other.slug}/`}>{other.title}<Arrow /></a></li>)}</ul></div>
   </article>;
@@ -194,14 +235,14 @@ function Resume({ base }: { base: string }) {
     <div className="page-intro">
       <p className="eyebrow">Curriculum vitae</p>
       <h1>Curriculum vitae.</h1>
-      <p>Final-year State Engineer &amp; Master’s candidate in AI &amp; Data Science at ESI-SBA. Available January 2027 for a final-year internship (PFE) in 3D Computer Vision, Spatial AI, and R&amp;D engineering.</p>
+      <p>Final-year State Engineer &amp; Master’s candidate in Artificial Intelligence and Data Sciences at ESI-SBA. Seeking a five- to six-month final-year research or R&amp;D internship from January 2027.</p>
     </div>
     <div className="resume-list">
       <article>
         <div>
           <p className="eyebrow">English version · Worldwide</p>
           <h2>Engineering &amp; Research Internship CV</h2>
-          <p>Complete 1-page CV covering spatial AI pipelines, neural scene representations (3DGS), multi-agent systems, deep learning research, and executive club leadership.</p>
+          <p>One page covering my engineering work at Azurid, selected projects, education and student leadership.</p>
         </div>
         <div className="actions">
           <Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>Download PDF (English)</Download>
@@ -211,7 +252,7 @@ function Resume({ base }: { base: string }) {
         <div>
           <p className="eyebrow">Version française · PFE 2027</p>
           <h2>CV Ingénierie &amp; Recherche (PFE)</h2>
-          <p>CV complet en 1 page détaillant l'ingénierie des jumeaux numériques, la vision par ordinateur 3D, le deep learning, les architectures logicielles et le leadership.</p>
+          <p>Mon expérience chez Azurid, mes projets, ma formation et mes responsabilités associatives en une page.</p>
         </div>
         <div className="actions">
           <Download href={`${base}resumes/Youcef_Achouri_CV_Francais.pdf`}>Télécharger PDF (Français)</Download>
@@ -225,13 +266,13 @@ function Archive({ base }: { base: string }) {
   return <section className="container archive-page">
     <a className="text-link back-link" href={base}><Arrow direction="left" /> Portfolio</a>
     <div className="page-intro">
-      <p className="eyebrow">Complete Progression · 2023 – 2026</p>
-      <h1>Engineering archive.</h1>
-      <p>Every major step across my background—from early hand-coded responsive CSS/React websites and React Three Fiber 3D exercises to full-stack Django/NestJS applications, Deep Learning from scratch, and spatial AI systems.</p>
+      <p className="eyebrow">2022–2026</p>
+      <h1>Projects and community.</h1>
+      <p>{totalArchiveEntries} catalogued entries across 3D vision, machine learning and software engineering, followed by my club roles, teaching, competitions and professional exhibitions.</p>
     </div>
     <nav className="profile-nav archive-nav" aria-label="Archive tracks">
       <span className="profile-label">Jump to track</span>
-      <ul>{archiveGroups.map(group => <li key={group.id}><a href={`#${group.id}`}>{group.id === 'spatial-3d' ? 'Spatial & 3D Vision' : group.id === 'ai-ml-data' ? 'AI & ML Research' : 'Full-Stack & Frontend'}</a></li>)}</ul>
+      <ul>{archiveGroups.map(group => <li key={group.id}><a href={`#${group.id}`}>{group.id === 'spatial-3d' ? 'Spatial & 3D Vision' : group.id === 'ai-ml-data' ? 'AI & ML Research' : 'Full-Stack & Frontend'}</a></li>)}<li><a href="#community-record">Clubs and events</a></li></ul>
     </nav>
     {archiveGroups.map(group => <section key={group.id} id={group.id} className="archive-group" aria-labelledby={`title-${group.id}`}>
       <div className="section-head">
@@ -250,6 +291,7 @@ function Archive({ base }: { base: string }) {
         </div>
       </article>)}</div>
     </section>)}
+    <CommunityArchive base={base} />
   </section>;
 }
 

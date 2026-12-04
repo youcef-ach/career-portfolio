@@ -1,6 +1,6 @@
 # Achouri Youcef Islem · Engineering portfolio
 
-Static engineering and research portfolio for Achouri Youcef Islem (ESI-SBA, AI & Data Science), linking public English and French one-page CVs, 15 project case studies, and a complete 26-entry project archive (`2023–2026`).
+Static engineering and research portfolio for Achouri Youcef Islem (ESI-SBA, Artificial Intelligence and Data Sciences), linking public English and French one-page CVs, 15 project case studies, and a complete 27-entry project archive (`2023–2026`).
 
 ```sh
 npm ci
