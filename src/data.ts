@@ -305,7 +305,7 @@ export const projectsRaw = [
       }
     ],
     "outcome": "The public live demo runs directly on 21 real Matterport Pro3 viewpoints across 5 rooms, supporting inter-room portal navigation, textured 3D cutaway inspection, IBL reflections, and wall depth occlusion. On the real living-room face (Viewpoint 048, ny), 8 of 9 SAM proposals pass the 0.30 IoU gate and 2,907 of 409,600 pixels are refined.",
-    "limits": "The overlap threshold compares two pretrained model outputs against each other; measuring absolute boundary accuracy would require independently labelled reference masks. Web demo cubemaps are compressed to 1024 px per face and staged furniture uses a lightweight placeholder GLB asset.",
+    "limits": "Pre-existing furniture captured in the Matterport panoramas and proxy geometry is left intact rather than erased; clearing occupied floor space would require additional 3D-consistent panoramic inpainting and mesh cleanup work that was not conducted, so staged objects are positioned in open floor areas. The segmentation IoU threshold also compares two pretrained model outputs against each other rather than hand-labelled masks, web demo cubemaps are compressed to 1024 px per face, and the sample armchair is a lightweight placeholder GLB asset.",
     "facts": [
       {
         "label": "Live public scene",

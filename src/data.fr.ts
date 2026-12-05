@@ -188,7 +188,7 @@ const projectsFrBySlug: Record<ProjectSlug, ProjectFr> = {
       },
     ],
     outcome: 'La démo publique exploite directement les 21 captures Matterport Pro3 et les 5 pièces du logement réel, avec navigation inter-pièces fluide, maquette 3D texturée, éclairage IBL et occultation réelle par les murs. Sur la face réelle du salon (point de vue 048, face ny), 8 propositions SAM sur 9 dépassent le seuil d’IoU de 0,30 et 2 907 pixels sur 409 600 sont affinés.',
-    limits: 'Le seuil de recouvrement compare deux sorties de modèles préentraînés ; évaluer la précision absolue exigerait des masques annotés manuellement. Les textures de démonstration web sont compressées à 1024 px par face et le mobilier inséré utilise un modèle GLB léger.',
+    limits: 'Le mobilier déjà présent dans les panoramas Matterport et le maillage proxy n’est pas supprimé : vider les zones occupées nécessiterait un travail supplémentaire d’inpainting panoramique cohérent en 3D et de nettoyage du maillage qui n’a pas été mené, si bien que les objets virtuels sont placés sur les surfaces libres. Par ailleurs, le seuil d’IoU compare deux sorties de modèles préentraînés plutôt que des masques annotés à la main, les textures de démonstration web sont compressées à 1024 px par face et le fauteuil inséré reste un modèle GLB léger.',
     facts: [
       { label: 'Scène réelle en ligne', value: '21 points de vue · 5 pièces Matterport Pro3' },
       { label: 'Graphe de navigation', value: '21 nœuds · 51 arêtes (4 portes, 47 intra-pièce)' },

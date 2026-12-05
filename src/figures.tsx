@@ -68,8 +68,8 @@ export function Figure({ project, base, lang = 'en', detail = false }: { project
 
   if (project.slug === 'webgpu-spatial-engine') {
     return <figure className={`project-figure visual-spatial${detail ? ' figure-detail' : ''}`}>
-      <img src={`${base}media/virtual-staging/real-viewer-hero.webp`} width="1034" height="620" loading={detail ? 'eager' : 'lazy'} decoding="async" alt={fr ? 'Placement interactif de mobilier virtuel dans le salon scanné par Matterport Pro3' : 'Interactive virtual furniture placement inside the Matterport Pro3 residential living room scan'} />
-      <figcaption><span>{fr ? 'Placement de mobilier' : 'Furniture placement'}</span><span>{fr ? 'Scan réel · Point de vue 048' : 'Real scan · Viewpoint 048'}</span></figcaption>
+      <img src={`${base}media/virtual-staging/real-viewer-hero.webp`} width="1034" height="620" loading={detail ? 'eager' : 'lazy'} decoding="async" alt={fr ? 'Fauteuil virtuel placé sur une zone de sol dégagée du salon scanné par Matterport Pro3' : 'Virtual armchair staged on an open travertine floor area inside the Matterport Pro3 living room scan'} />
+      <figcaption><span>{fr ? 'Placement sur sol libre' : 'Open-floor placement'}</span><span>{fr ? 'Scan réel · Point de vue 048' : 'Real scan · Viewpoint 048'}</span></figcaption>
     </figure>;
   }
 

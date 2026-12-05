@@ -1,0 +1,1 @@
+import{i as o}from"./index-Dc7YwJkb.js";import{F as r}from"./flowGraphKeyboardEventBlock-DQ8ubSUd.js";class t extends r{constructor(e){super(e),this.type="KeyUp"}getClassName(){return"FlowGraphKeyUpEventBlock"}}o("FlowGraphKeyUpEventBlock",t);export{t as FlowGraphKeyUpEventBlock};
