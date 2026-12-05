@@ -1,4 +1,6 @@
+import { FieldImage } from './field-evidence';
 import type { Project } from './data';
+import type { Lang } from './profiles';
 
 function Network() {
   const layers = [[55, [48, 82, 116, 150, 184]], [160, [32, 66, 100, 134, 168, 202]], [265, [64, 116, 168]] ] as const;
@@ -20,65 +22,8 @@ function Signal() {
   </svg>;
 }
 
-export function Figure({ project, base, detail = false }: { project: Project; base: string; detail?: boolean }) {
-  if (project.slug === 'azuridtwinup') {
-    return <figure className={`project-figure visual-azurid${detail ? ' figure-detail' : ''}`}>
-      <div className="operations-diagram">
-        <div><small>01 / Acquire</small><strong>Site capture</strong><span>Pro3 LiDAR · drone imagery</span></div>
-        <div><small>02 / Process</small><strong>Spatial pipeline</strong><span>Alignment · E57 · GLB / KTX2</span></div>
-        <div><small>03 / Inspect</small><strong>Web platform</strong><span>Panoramas · geometry · station navigation</span></div>
-      </div>
-      <figcaption><span>From site acquisition to browser inspection</span><span>Pipeline schematic</span></figcaption>
-    </figure>;
-  }
-
-  if (project.slug === 'operations-intelligence-hub') {
-    return <figure className={`project-figure visual-operations${detail ? ' figure-detail' : ''}`}>
-      <div className="operations-diagram">
-        <div><small>01 / Intake</small><strong>Incident</strong><span>Route by department</span></div>
-        <div><small>02 / Review</small><strong>Specialist agents</strong><span>Run modules and collect proposals</span></div>
-        <div><small>03 / Decide</small><strong>Executive brief</strong><span>Reconcile conflicting actions</span></div>
-      </div>
-      <figcaption><span>Incident response workflow</span><span>Architecture diagram</span></figcaption>
-    </figure>;
-  }
-
-  if (project.slug === 'webgpu-spatial-engine') {
-    return <figure className={`project-figure visual-spatial${detail ? ' figure-detail' : ''}`}>
-      <img src={`${base}media/virtual-staging/synthetic-viewer.webp`} width="1920" height="1021" loading={detail ? 'eager' : 'lazy'} decoding="async" alt="Interactive furniture placement in a synthetic room" />
-      <figcaption><span>Furniture placement</span><span>Synthetic room</span></figcaption>
-    </figure>;
-  }
-
-  if (project.slug === 'arabic-structured-ie') {
-    return <figure className={`project-figure visual-arabic${detail ? ' figure-detail' : ''}`}>
-      <div className="extract-visual">
-        <div className="extract-input"><small>01 · Arabic input</small><p lang="ar" dir="rtl">حدّد منطقة العمليات</p></div>
-        <span className="extract-arrow" aria-hidden="true">↓</span>
-        <div className="extract-output"><small>02 · Schema validation</small><code><span>{'{'}</span><br />{'  '}"areas_of_operation": […],<br />{'  '}"tactical_lines": […],<br />{'  '}"forces": […]<br /><span>{'}'}</span></code></div>
-      </div>
-      <figcaption><span>Input → structured data</span><span>Illustration</span></figcaption>
-    </figure>;
-  }
-
-  if (project.slug === 'numpy-mlp-from-scratch') {
-    return <figure className={`project-figure visual-network${detail ? ' figure-detail' : ''}`}>
-      <div className="network-area"><Network /><div className="network-key"><span>Pixels</span><span>Hidden layer</span><span>Class scores</span></div></div>
-      <figcaption><span>Dense neural network</span><span>Schematic</span></figcaption>
-    </figure>;
-  }
-
-  if (project.slug === 'stethospeech-silent-speech') return <figure className={`project-figure visual-signal${detail ? ' figure-detail' : ''}`}>
-    <div className="signal-area"><span className="signal-label">Non-audible murmur</span><Signal /><div className="signal-key"><span>Contact microphone</span><span>→</span><span>Speech representation</span></div></div>
-    <figcaption><span>Silent speech pipeline</span><span>Illustration</span></figcaption>
-  </figure>;
-
-  if (project.slug === 'deep-q-learning') return <figure className={`project-figure visual-research${detail ? ' figure-detail' : ''}`}>
-    <img src={`${base}media/dqn-results.png`} width="1400" height="780" loading="lazy" decoding="async" alt="Three-seed mean evaluation returns for DQN, Double DQN and dueling networks across six environments. Pong remains near minus 21; TreasureGrid returns remain low." />
-    <figcaption><span>Original runs · seed mean ± sample SD</span><a href={`${base}media/dqn-results.png`}>Open full-size chart</a></figcaption>
-  </figure>;
-
-  const workflows: Record<string, [string, string][]> = {
+const workflowsByLang: Record<Lang, Record<string, [string, string][]>> = {
+  en: {
     'majara-frontend': [['Contracts', 'TypeBox schemas and canonical routes'], ['Application', 'Session state and domain transports'], ['Interface', 'React features and shared shell']],
     'clinical-consultation-workflow': [['Case', 'Review context and documents'], ['Consultation', 'Complete configurable forms'], ['Team API', 'Persist through the shared backend']],
     'english-french-translation': [['Corpus', 'Prepare paired English and French text'], ['Architectures', 'Recurrent and Transformer models'], ['Evaluation', 'Compare under a stated protocol']],
@@ -87,10 +32,83 @@ export function Figure({ project, base, detail = false }: { project: Project; ba
     'panoriha-advanced': [['Manage tours', 'Panoramas, scans and tags'], ['API', 'NestJS and Prisma'], ['Storage', 'Assets in MinIO']],
     'tourvisto-ai-travel': [['Preferences', 'Destinations, interests and budget'], ['Backend AI', 'Django REST + Gemini validator'], ['Persistence', 'JWT auth + Postgres/SQLite trips']],
     'apple-iphone-3d-showcase': [['Scroll stage', 'GSAP timelines & ScrollTrigger'], ['Dual WebGL', 'React Three Fiber + Drei Views'], ['Lighting rig', 'Titanium PBR & Lightformers']],
-  };
-  const steps = workflows[project.slug] ?? [['Problem', project.category], ['Implementation', project.stack.slice(0, 2).join(' · ')], ['Evidence', project.status]];
+  },
+  fr: {
+    'majara-frontend': [['Contrats', 'Schémas TypeBox et routes canoniques'], ['Application', 'État de session et transports métier'], ['Interface', 'Pages React et socle commun']],
+    'clinical-consultation-workflow': [['Dossier', 'Consulter le contexte et les pièces'], ['Consultation', 'Remplir les formulaires configurables'], ['API équipe', 'Enregistrer via le backend partagé']],
+    'english-french-translation': [['Corpus', 'Préparer les paires anglais–français'], ['Architectures', 'Modèles récurrents et Transformers'], ['Évaluation', 'Comparer selon un protocole défini']],
+    'word2vec-from-scratch': [['Contexte', 'Construire les fenêtres d’entraînement'], ['Objectif', 'CBOW et Skip-gram'], ['Représentation', 'Apprendre les plongements lexicaux']],
+    'voice-tutoring-prototype': [['Interface tuteur', 'Choisir une session d’apprentissage'], ['Session vocale', 'Connexion via Vapi'], ['Journal de session', 'Identifiants utilisateur et tuteur']],
+    'panoriha-advanced': [['Gestion de visites', 'Panoramas, scans et repères'], ['API', 'NestJS et Prisma'], ['Stockage', 'Ressources sous MinIO']],
+    'tourvisto-ai-travel': [['Préférences', 'Destinations, centres d’intérêt et budget'], ['IA backend', 'Django REST + validateur Gemini'], ['Persistance', 'Auth JWT + voyages Postgres/SQLite']],
+    'apple-iphone-3d-showcase': [['Scène au défilement', 'Timelines GSAP & ScrollTrigger'], ['Double WebGL', 'React Three Fiber + Drei Views'], ['Éclairage', 'PBR titane & Lightformers']],
+  },
+};
+
+export function Figure({ project, base, lang = 'en', detail = false }: { project: Project; base: string; lang?: Lang; detail?: boolean }) {
+  const fr = lang === 'fr';
+
+  if (project.slug === 'azuridtwinup') {
+    return <figure className={`project-figure visual-azurid${detail ? ' figure-detail' : ''}`}>
+      <picture><FieldImage base={base} lang={lang} name="facility" sizes={detail ? '(max-width: 1200px) 92vw, 1120px' : '(max-width: 760px) 92vw, 500px'} priority={detail} /></picture>
+      <figcaption><span>{fr ? 'Site industriel · scan terrestre' : 'Industrial facility · terrestrial scan'}</span><span>{fr ? 'Vue maquette' : 'Dollhouse view'}</span></figcaption>
+    </figure>;
+  }
+
+  if (project.slug === 'operations-intelligence-hub') {
+    return <figure className={`project-figure visual-operations${detail ? ' figure-detail' : ''}`}>
+      <div className="operations-diagram">
+        <div><small>{fr ? '01 / Réception' : '01 / Intake'}</small><strong>{fr ? 'Incident' : 'Incident'}</strong><span>{fr ? 'Router par département' : 'Route by department'}</span></div>
+        <div><small>{fr ? '02 / Analyse' : '02 / Review'}</small><strong>{fr ? 'Agents spécialisés' : 'Specialist agents'}</strong><span>{fr ? 'Exécuter les modules et collecter les avis' : 'Run modules and collect proposals'}</span></div>
+        <div><small>{fr ? '03 / Décision' : '03 / Decide'}</small><strong>{fr ? 'Mémo exécutif' : 'Executive brief'}</strong><span>{fr ? 'Réconcilier les actions conflictuelles' : 'Reconcile conflicting actions'}</span></div>
+      </div>
+      <figcaption><span>{fr ? 'Flux de réponse aux incidents' : 'Incident response workflow'}</span><span>{fr ? 'Schéma d’architecture' : 'Architecture diagram'}</span></figcaption>
+    </figure>;
+  }
+
+  if (project.slug === 'webgpu-spatial-engine') {
+    return <figure className={`project-figure visual-spatial${detail ? ' figure-detail' : ''}`}>
+      <img src={`${base}media/virtual-staging/real-viewer-hero.webp`} width="1034" height="620" loading={detail ? 'eager' : 'lazy'} decoding="async" alt={fr ? 'Placement interactif de mobilier virtuel dans le salon scanné par Matterport Pro3' : 'Interactive virtual furniture placement inside the Matterport Pro3 residential living room scan'} />
+      <figcaption><span>{fr ? 'Placement de mobilier' : 'Furniture placement'}</span><span>{fr ? 'Scan réel · Point de vue 048' : 'Real scan · Viewpoint 048'}</span></figcaption>
+    </figure>;
+  }
+
+  if (project.slug === 'arabic-structured-ie') {
+    return <figure className={`project-figure visual-arabic${detail ? ' figure-detail' : ''}`}>
+      <div className="extract-visual">
+        <div className="extract-input"><small>{fr ? '01 · Entrée en arabe' : '01 · Arabic input'}</small><p lang="ar" dir="rtl">حدّد منطقة العمليات</p></div>
+        <span className="extract-arrow" aria-hidden="true">↓</span>
+        <div className="extract-output"><small>{fr ? '02 · Validation du schéma' : '02 · Schema validation'}</small><code><span>{'{'}</span><br />{'  '}"areas_of_operation": […],<br />{'  '}"tactical_lines": […],<br />{'  '}"forces": […]<br /><span>{'}'}</span></code></div>
+      </div>
+      <figcaption><span>{fr ? 'Entrée → données structurées' : 'Input → structured data'}</span><span>Illustration</span></figcaption>
+    </figure>;
+  }
+
+  if (project.slug === 'numpy-mlp-from-scratch') {
+    return <figure className={`project-figure visual-network${detail ? ' figure-detail' : ''}`}>
+      <div className="network-area"><Network /><div className="network-key"><span>Pixels</span><span>{fr ? 'Couche cachée' : 'Hidden layer'}</span><span>{fr ? 'Scores de classes' : 'Class scores'}</span></div></div>
+      <figcaption><span>{fr ? 'Réseau de neurones dense' : 'Dense neural network'}</span><span>{fr ? 'Schéma' : 'Schematic'}</span></figcaption>
+    </figure>;
+  }
+
+  if (project.slug === 'stethospeech-silent-speech') return <figure className={`project-figure visual-signal${detail ? ' figure-detail' : ''}`}>
+    <div className="signal-area"><span className="signal-label">{fr ? 'Murmure non audible' : 'Non-audible murmur'}</span><Signal /><div className="signal-key"><span>{fr ? 'Microphone de contact' : 'Contact microphone'}</span><span>→</span><span>{fr ? 'Représentation vocale' : 'Speech representation'}</span></div></div>
+    <figcaption><span>{fr ? 'Pipeline de parole silencieuse' : 'Silent speech pipeline'}</span><span>Illustration</span></figcaption>
+  </figure>;
+
+  if (project.slug === 'deep-q-learning') return <figure className={`project-figure visual-research${detail ? ' figure-detail' : ''}`}>
+    <img src={`${base}media/dqn-results.png`} width="1400" height="780" loading="lazy" decoding="async" alt={fr ? 'Retours d’évaluation moyens sur trois graines pour DQN, Double DQN et réseaux Dueling sur six environnements. Pong reste proche de −21 ; les scores sur TreasureGrid restent faibles.' : 'Three-seed mean evaluation returns for DQN, Double DQN and dueling networks across six environments. Pong remains near minus 21; TreasureGrid returns remain low.'} />
+    <figcaption><span>{fr ? 'Exécutions d’origine · moyenne ± écart-type empirique' : 'Original runs · seed mean ± sample SD'}</span><a href={`${base}media/dqn-results.png`}>{fr ? 'Ouvrir le graphique en grand format' : 'Open full-size chart'}</a></figcaption>
+  </figure>;
+
+  const workflows = workflowsByLang[lang];
+  const steps = workflows[project.slug] ?? [
+    [fr ? 'Problème' : 'Problem', project.category],
+    [fr ? 'Implémentation' : 'Implementation', project.stack.slice(0, 2).join(' · ')],
+    [fr ? 'Preuves' : 'Evidence', project.status],
+  ];
   return <figure className={`project-figure visual-system${detail ? ' figure-detail' : ''}`}>
     <div className="operations-diagram">{steps.map(([title, body], i) => <div key={title}><small>0{i + 1}</small><strong>{title}</strong><span>{body}</span></div>)}</div>
-    <figcaption><span>{project.title}</span><span>Architecture schematic</span></figcaption>
+    <figcaption><span>{project.title}</span><span>{fr ? 'Schéma d’architecture' : 'Architecture schematic'}</span></figcaption>
   </figure>;
 }

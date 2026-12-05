@@ -1,14 +1,56 @@
 import type { ReactNode } from 'react';
 import { awards, community, projects } from './data';
 import type { Project } from './data';
+import { awardsFr, communityFr, projectsFr } from './data.fr';
+import { AzuridCaseStudyContent } from './field-evidence';
 import { Figure } from './figures';
+import { ui, type SiteUI } from './i18n';
 import { appliedAiWork, archiveGroups, identity, profiles, spatialWork } from './profiles';
-import type { Profile } from './profiles';
+import type { ArchiveGroupId, Lang, Profile } from './profiles';
+import { appliedAiWorkFr, archiveGroupsFr, identityFr, profilesFr, spatialWorkFr } from './profiles.fr';
 import { RealModelEvidence } from './real-model-evidence';
 
-const general = profiles[0];
 const totalArchiveEntries = archiveGroups.reduce((sum, group) => sum + group.items.length, 0);
 const profilePath = (profile: Profile) => profile.slug ? `focus/${profile.slug}/` : '';
+
+function getLocalizedData(lang: Lang) {
+  if (lang === 'fr') {
+    return {
+      identity: identityFr,
+      profiles: profilesFr,
+      general: profilesFr[0],
+      projects: projectsFr,
+      community: communityFr,
+      awards: awardsFr,
+      archiveGroups: archiveGroupsFr,
+      spatialWork: spatialWorkFr,
+      appliedAiWork: appliedAiWorkFr,
+    };
+  }
+  return {
+    identity,
+    profiles,
+    general: profiles[0],
+    projects,
+    community,
+    awards,
+    archiveGroups,
+    spatialWork,
+    appliedAiWork,
+  };
+}
+
+export type Page = { kind: 'home'; profile: Profile } | { kind: 'case'; project: Project } | { kind: 'archive' } | { kind: 'resume' } | { kind: 'missing' };
+
+function pageSubpath(page: Page): string {
+  switch (page.kind) {
+    case 'home': return profilePath(page.profile);
+    case 'case': return `work/${page.project.slug}/`;
+    case 'archive': return 'archive/';
+    case 'resume': return 'resume/';
+    case 'missing': return '404.html';
+  }
+}
 
 function Arrow({ direction = 'right' }: { direction?: 'right' | 'up' | 'down' | 'left' }) {
   const paths = {
@@ -22,46 +64,80 @@ function Download({ href, children }: { href: string; children: ReactNode }) {
   return <a className="button button-solid" href={href} download>{children}<Arrow direction="down" /></a>;
 }
 
-function Header({ base, profile }: { base: string; profile: Profile }) {
-  const home = `${base}${profilePath(profile)}`;
+function Header({ base, langBase, lang, profile, altHref, t }: {
+  base: string;
+  langBase: string;
+  lang: Lang;
+  profile: Profile;
+  altHref: string;
+  t: SiteUI;
+}) {
+  const home = `${langBase}${profilePath(profile)}`;
+  const altLang: Lang = lang === 'en' ? 'fr' : 'en';
   return <header className="site-header">
     <div className="container topbar">
-      <a className="brand" href={base} aria-label="Youcef Achouri, home"><img className="monogram" src={`${base}mark.svg`} alt="" width="38" height="38" /><span className="brand-name">Youcef Achouri</span></a>
-      <nav aria-label="Main navigation" className="nav"><a href={`${home}#work`}>Work</a><a href={`${base}archive/`}>Archive</a><a href={`${home}#community`}>Community</a><a href={`${home}#about`}>About</a><a className="nav-cv" href={`${base}resume/`}>CV <Arrow direction="up" /></a></nav>
+      <a className="brand" href={langBase} aria-label={t.brandAriaLabel}><img className="monogram" src={`${base}mark.svg`} alt="" width="38" height="38" /><span className="brand-name">Youcef Achouri</span></a>
+      <nav aria-label={t.navAriaLabel} className="nav">
+        <a href={`${home}#work`}>{t.nav.work}</a>
+        <a href={`${langBase}archive/`}>{t.nav.archive}</a>
+        <a href={`${home}#community`}>{t.nav.community}</a>
+        <a href={`${home}#about`}>{t.nav.about}</a>
+        <a className="nav-cv" href={`${langBase}resume/`}>{t.nav.cv} <Arrow direction="up" /></a>
+        <a className="nav-lang" href={altHref} hrefLang={altLang} lang={altLang} aria-label={t.nav.langSwitchAria}>{t.nav.langSwitchLabel}</a>
+      </nav>
     </div>
   </header>;
 }
 
-function Footer({ base }: { base: string }) {
+function Footer({ langBase, t, email, github, linkedin, name }: {
+  langBase: string;
+  t: SiteUI;
+  email: string;
+  github: string;
+  linkedin: string;
+  name: string;
+}) {
   return <footer className="footer" id="contact">
     <div className="container">
       <div className="footer-content">
-        <div><p className="eyebrow">Get in touch</p><h2>Let’s talk.</h2><p>Seeking a five- to six-month final-year research or R&D internship from January 2027. I’m based in Algeria and open to international placements. I can relocate to France, subject to the internship agreement and travel formalities.</p></div>
-        <div className="footer-links"><a className="email-link" href={`mailto:${identity.email}`}>{identity.email} <Arrow direction="up" /></a><div className="social-links"><a href={identity.github}>GitHub <Arrow direction="up" /></a><a href={identity.linkedin}>LinkedIn <Arrow direction="up" /></a><a href={`${base}resume/`}>CV (EN / FR) <Arrow direction="right" /></a></div></div>
+        <div><p className="eyebrow">{t.footer.eyebrow}</p><h2>{t.footer.heading}</h2><p>{t.footer.pitch}</p></div>
+        <div className="footer-links"><a className="email-link" href={`mailto:${email}`}>{email} <Arrow direction="up" /></a><div className="social-links"><a href={github}>GitHub <Arrow direction="up" /></a><a href={linkedin}>LinkedIn <Arrow direction="up" /></a><a href={`${langBase}resume/`}>{t.footer.cvLabel} <Arrow direction="right" /></a></div></div>
       </div>
-      <div className="footer-end"><span>{identity.name} · Algeria</span><a href="#top">Back to top ↑</a></div>
+      <div className="footer-end"><span>{name} · {t.footer.location}</span><a href="#top">{t.footer.backToTop}</a></div>
     </div>
   </footer>;
 }
 
-function ProfileNav({ base, active }: { base: string; active: Profile }) {
-  return <nav className="profile-nav" aria-label="Portfolio versions">
-    <span className="profile-label">Browse by focus</span>
-    <ul>{profiles.map(profile => <li key={profile.label}><a href={`${base}${profilePath(profile)}`} aria-current={profile === active ? 'page' : undefined}>{profile.label}</a></li>)}</ul>
+function ProfileNav({ langBase, active, allProfiles, t }: {
+  langBase: string;
+  active: Profile;
+  allProfiles: readonly Profile[];
+  t: SiteUI;
+}) {
+  return <nav className="profile-nav" aria-label={t.profileNav.ariaLabel}>
+    <span className="profile-label">{t.profileNav.label}</span>
+    <ul>{allProfiles.map(profile => <li key={profile.slug || 'overview'}><a href={`${langBase}${profilePath(profile)}`} aria-current={profile === active ? 'page' : undefined}>{profile.label}</a></li>)}</ul>
   </nav>;
 }
 
-function Hero({ base, profile }: { base: string; profile: Profile }) {
+function Hero({ base, lang, profile, general, t }: {
+  base: string;
+  lang: Lang;
+  profile: Profile;
+  general: Profile;
+  t: SiteUI;
+}) {
+  const cvHref = lang === 'fr' ? `${base}resumes/Youcef_Achouri_CV_Francais.pdf` : `${base}resumes/${profile.pdf}`;
   return <section className="hero container" aria-labelledby="intro-title">
     <div className="hero-content">
-      <p className="eyebrow hero-eyebrow"><span></span> {profile.slug ? profile.title : 'State Engineer & Master\'s Candidate · AI & Data Sciences · ESI-SBA'}</p>
+      <p className="eyebrow hero-eyebrow"><span></span> {profile.slug ? profile.title : t.hero.generalEyebrow}</p>
       <h1 id="intro-title">Achouri<br /><em>Youcef Islem.</em></h1>
       <p className="hero-intro">{profile.statement}</p>
-      <div className="actions"><Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>Download CV</Download>{profile === general ? <a className="button button-outline" href={`${base}demos/virtual-staging/`}>Try the virtual staging demo <Arrow /></a> : <a className="button button-outline" href="#work">View work <Arrow /></a>}</div>
-      <p className="availability"><span aria-hidden="true" /> Seeking a final-year research or R&D internship (PFE) · January 2027</p>
+      <div className="actions"><Download href={cvHref}>{t.hero.downloadCv}</Download>{profile === general ? <a className="button button-outline" href={`${base}demos/virtual-staging/`}>{t.hero.tryDemo} <Arrow /></a> : <a className="button button-outline" href="#work">{t.hero.viewWork} <Arrow /></a>}</div>
+      <p className="availability"><span aria-hidden="true" /> {t.hero.availability}</p>
     </div>
     <figure className="hero-portrait">
-      <div className="portrait-image"><img src={`${base}media/evidence/welcome_day_stage.webp`} alt="Achouri Youcef Islem" width="790" height="875" fetchPriority="high" decoding="async" /></div>
+      <div className="portrait-image"><img src={`${base}media/evidence/welcome_day_stage.webp`} alt={t.hero.portraitAlt} width="790" height="875" fetchPriority="high" decoding="async" /></div>
     </figure>
   </section>;
 }
@@ -70,239 +146,345 @@ function SectionHeading({ label, title, children, id }: { label: string; title: 
   return <div className="section-head"><div><p className="eyebrow">{label}</p><h2 id={id}>{title}</h2></div>{children && <p className="section-note">{children}</p>}</div>;
 }
 
-function ProjectRow({ project, base }: { project: Project; base: string }) {
-  const url = `${base}work/${project.slug}/`;
+function ProjectRow({ project, base, langBase, lang, t }: {
+  project: Project;
+  base: string;
+  langBase: string;
+  lang: Lang;
+  t: SiteUI;
+}) {
+  const url = `${langBase}work/${project.slug}/`;
   return <article className="project-row">
     <div className="project-copy">
       <p className="eyebrow project-kicker">{project.category}</p>
       <h3>{project.title}</h3>
       <p>{project.summary}</p>
       <p className="project-stack">{project.stack.join(' · ')}</p>
-      <a href={url} className="text-link" aria-label={`Read case study: ${project.title}`}>Read case study <Arrow /></a>
+      <a href={url} className="text-link" aria-label={t.work.readCaseStudyAria(project.title)}>{t.work.readCaseStudy} <Arrow /></a>
     </div>
-    <Figure project={project} base={base} />
+    <Figure project={project} base={base} lang={lang} />
   </article>;
 }
 
-function Work({ base, profile }: { base: string; profile: Profile }) {
-  const selected = profile.projects.map(slug => projects.find(project => project.slug === slug)!);
-  const supporting = (profile.slug === 'software-spatial' ? spatialWork : profile.slug === 'applied-ai' ? appliedAiWork : []).filter(item => !profile.projects.some(slug => slug === item.projectSlug));
+function Work({ base, langBase, lang, profile, data, t }: {
+  base: string;
+  langBase: string;
+  lang: Lang;
+  profile: Profile;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
+  const selected = profile.projects.map(slug => data.projects.find(project => project.slug === slug)!);
+  const supporting = (profile.slug === 'software-spatial' ? data.spatialWork : profile.slug === 'applied-ai' ? data.appliedAiWork : []).filter(item => !profile.projects.some(slug => slug === item.projectSlug));
   return <section id="work" className="container section work" aria-labelledby="work-title">
-    <SectionHeading id="work-title" label="01 / Projects" title="Selected work">{profile.slug ? profile.description : 'Field capture at Azurid, an interactive staging demo, a speech modelling experiment and multi-agent conflict resolution.'}</SectionHeading>
-    {selected.map(project => <ProjectRow project={project} base={base} key={project.slug} />)}
-    {supporting.length > 0 && <div className="additional-work"><h3>More work</h3><ul>{supporting.map(project => {
-      const href = project.projectSlug ? `${base}work/${project.projectSlug}/` : project.href;
+    <SectionHeading id="work-title" label={t.work.label} title={t.work.title}>{profile.slug ? profile.description : t.work.generalNote}</SectionHeading>
+    {selected.map(project => <ProjectRow project={project} base={base} langBase={langBase} lang={lang} t={t} key={project.slug} />)}
+    {supporting.length > 0 && <div className="additional-work"><h3>{t.work.moreWork}</h3><ul>{supporting.map(project => {
+      const href = project.projectSlug ? `${langBase}work/${project.projectSlug}/` : project.href;
       return <li key={project.title}><span className="eyebrow">{project.category}</span><h4>{href ? <a href={href}>{project.title} <Arrow direction={project.href ? 'up' : 'right'} /></a> : project.title}</h4><p>{project.description}</p></li>;
     })}</ul></div>}
     <div className="archive-band" id="archive">
       <div className="archive-band-head">
         <div>
-          <p className="eyebrow">Complete Progression · 2023 – 2026 · {totalArchiveEntries} entries</p>
-          <h3>Project archive</h3>
+          <p className="eyebrow">{t.work.archiveEyebrow(totalArchiveEntries)}</p>
+          <h3>{t.work.archiveTitle}</h3>
         </div>
-        <a className="button button-outline" href={`${base}archive/`}>Browse the project archive <Arrow /></a>
+        <a className="button button-outline" href={`${langBase}archive/`}>{t.work.browseArchive} <Arrow /></a>
       </div>
-      <div className="archive-pillars">{archiveGroups.map(group => <article key={group.id} className="archive-pillar">
+      <div className="archive-pillars">{data.archiveGroups.map(group => <article key={group.id} className="archive-pillar">
         <p className="eyebrow">{group.eyebrow}</p>
         <h4>{group.title}</h4>
         <p>{group.summary}</p>
-        <a className="text-link" href={`${base}archive/#${group.id}`}>View {group.items.length} projects <Arrow /></a>
+        <a className="text-link" href={`${langBase}archive/#${group.id}`}>{t.work.viewProjects(group.items.length)} <Arrow /></a>
       </article>)}</div>
     </div>
   </section>;
 }
 
-function Community({ base }: { base: string }) {
+function Community({ base, langBase, data, t }: {
+  base: string;
+  langBase: string;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
+  const featuredStories = data.community.filter(story => story.featured);
+  const extraStories = data.community.filter(story => !story.featured);
   return <section id="community" className="section community" aria-labelledby="community-title">
     <div className="container">
-      <SectionHeading id="community-title" label="Community" title="Leadership and teaching" />
-      <div className="community-grid">{community.filter(story => story.featured).map(story => <article key={story.title} className="community-story">
+      <SectionHeading id="community-title" label={t.community.label} title={t.community.title}>{t.community.note}</SectionHeading>
+      <div className="community-grid">{featuredStories.map((story, i) => <article key={story.image} className={`community-story community-story-${i + 1}`}>
         <figure><img src={`${base}${story.image}`} width={story.width} height={story.height} loading="lazy" decoding="async" alt={story.alt} /></figure>
         <div><p className="eyebrow">{story.eyebrow}</p><h3>{story.title}</h3><p>{story.body}</p></div>
       </article>)}</div>
-      <a className="text-link" href={`${base}archive/#community-record`}>Club roles, competitions and events <Arrow /></a>
+      <div className="awards"><h3>{t.community.awardsTitle}</h3><div className="award-grid">{data.awards.map(award => <article key={award.image} className="award">
+        <div className="award-meta"><span>{award.result}</span><time>{award.year}</time></div><h4>{award.projectSlug ? <a href={`${langBase}work/${award.projectSlug}/`}>{award.title}</a> : award.title}</h4><p>{award.detail}</p>
+        <details className="photo-disclosure"><summary>{t.community.eventPhoto} <Arrow direction="down" /></summary><img src={`${base}${award.image}`} alt={t.community.awardPhotoAlt(award.title)} width={award.width} height={award.height} loading="lazy" decoding="async" /></details>
+      </article>)}</div></div>
+      <div className="community-actions">
+        <details className="photo-disclosure community-more-disclosure">
+          <summary>{t.community.showAllEvents(data.community.length, extraStories.length)} <Arrow direction="down" /></summary>
+          <div className="community-extra-wrap">
+            {extraStories.map(story => <article className="record-entry" key={story.image}>
+              <div><h4>{story.title}</h4><p className="record-meta">{story.eyebrow}</p></div>
+              <div><p>{story.body}</p>{story.source && <a className="text-link" href={story.source}>{t.community.schoolRecord} <Arrow direction="up" /></a>}<details className="photo-disclosure"><summary>{t.community.eventPhoto} <Arrow direction="down" /></summary><img src={`${base}${story.image}`} alt={story.alt} width={story.width} height={story.height} loading="lazy" /></details></div>
+            </article>)}
+            <article className="record-entry">
+              <div><h4>{t.community.sitpTitle}</h4><p className="record-meta">{t.community.sitpMeta}</p></div>
+              <div><p>{t.community.sitpDescBefore}<a href={`${langBase}work/azuridtwinup/`}>AzuridTwinUp</a>{t.community.sitpDescAfter}</p></div>
+            </article>
+            <article className="record-entry">
+              <div><h4>{t.community.batiwestTitle}</h4><p className="record-meta">{t.community.batiwestMeta}</p></div>
+              <div><p>{t.community.batiwestDesc}</p></div>
+            </article>
+          </div>
+        </details>
+        <a className="button button-outline" href={`${langBase}archive/#community-record`}>{t.community.viewFullRecord} <Arrow /></a>
+      </div>
     </div>
   </section>;
 }
 
-function CommunityArchive({ base }: { base: string }) {
-  const groups = Array.from(new Set(community.map(story => story.group)));
+function CommunityArchive({ base, langBase, data, t }: {
+  base: string;
+  langBase: string;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
+  const groups = Array.from(new Set(data.community.map(story => story.group)));
   return <section id="community-record" className="archive-group" aria-labelledby="record-title">
-    <div className="section-head"><h2 id="record-title">Clubs, teaching and events</h2></div>
-    <p className="club-timeline">I joined GDG Sidi Bel Abbès as a marketing member in 2022–2023. In 2023–2024 I helped run bootcamps in the INGENIUMS Learning Community. I then served as the club’s elected vice president in 2024–2025.</p>
+    <div className="section-head"><h2 id="record-title">{t.communityArchive.title}</h2></div>
+    <p className="club-timeline">{t.communityArchive.timeline}</p>
     {groups.map(group => <div className="record-group" key={group}><h3>{group}</h3>
-      {community.filter(story => story.group === group).map(story => <article className="record-entry" key={story.title}>
+      {data.community.filter(story => story.group === group).map(story => <article className="record-entry" key={story.image}>
         <div><h4>{story.title}</h4><p className="record-meta">{story.eyebrow}</p></div>
-        <div><p>{story.body}</p>{story.source && <a className="text-link" href={story.source}>School event record <Arrow direction="up" /></a>}<details className="photo-disclosure"><summary>Event photo <Arrow direction="down" /></summary><img src={`${base}${story.image}`} alt={story.alt} width={story.width} height={story.height} loading="lazy" /></details></div>
+        <div><p>{story.body}</p>{story.source && <a className="text-link" href={story.source}>{t.communityArchive.schoolRecord} <Arrow direction="up" /></a>}<details className="photo-disclosure"><summary>{t.communityArchive.eventPhoto} <Arrow direction="down" /></summary><img src={`${base}${story.image}`} alt={story.alt} width={story.width} height={story.height} loading="lazy" /></details></div>
       </article>)}</div>)}
-    <div className="record-group"><h3>Hackathon results and participation</h3>
-      {[...awards].sort((a, b) => b.year.localeCompare(a.year)).map(award => <article className="record-entry" key={award.title}>
-        <div><h4>{award.projectSlug ? <a href={`${base}work/${award.projectSlug}/`}>{award.title}</a> : award.title}</h4><p className="record-meta">{award.year} · {award.result}</p></div>
-        <div><p>{award.detail}</p><details className="photo-disclosure"><summary>Event evidence <Arrow direction="down" /></summary><img src={`${base}${award.image}`} alt={`${award.title} event record`} width={award.width} height={award.height} loading="lazy" /></details></div>
+    <div className="record-group"><h3>{t.communityArchive.hackathonsHeading}</h3>
+      {[...data.awards].sort((a, b) => b.year.localeCompare(a.year)).map(award => <article className="record-entry" key={award.image}>
+        <div><h4>{award.projectSlug ? <a href={`${langBase}work/${award.projectSlug}/`}>{award.title}</a> : award.title}</h4><p className="record-meta">{award.year} · {award.result}</p></div>
+        <div><p>{award.detail}</p><details className="photo-disclosure"><summary>{t.communityArchive.eventEvidence} <Arrow direction="down" /></summary><img src={`${base}${award.image}`} alt={t.communityArchive.awardEvidenceAlt(award.title)} width={award.width} height={award.height} loading="lazy" /></details></div>
       </article>)}
     </div>
-    <div className="record-group"><h3>Industry exhibitions</h3>
+    <div className="record-group"><h3>{t.communityArchive.exhibitionsHeading}</h3>
       <article className="record-entry">
-        <div><h4>SITP · Algiers</h4><p className="record-meta">November 2026 · Exhibitor</p></div>
+        <div><h4>{t.communityArchive.sitpTitle}</h4><p className="record-meta">{t.communityArchive.sitpMeta}</p></div>
         <div>
-          <p>As CTO and co-founder of Azurid, I demonstrated <a href={`${base}work/azuridtwinup/`}>AzuridTwinUp</a> live to visitors at our stand at the 21st International Public Works Fair (SITP), showing how drone and terrestrial captures become 3D terrain models, orthophotos, and browser inspection layers.</p>
-          <details className="photo-disclosure"><summary>Stand photo <Arrow direction="down" /></summary><img src={`${base}media/evidence/azurid_sitp_stand.webp`} alt="Youcef Achouri seated at Azurid’s exhibition stand at SITP Algiers in November 2026 beside a screen showing AzuridTwinUp’s 3D corridor terrain model and the Azurid Prod banner" width={1200} height={989} loading="lazy" /></details>
+          <p>{t.communityArchive.sitpArchiveBefore}<a href={`${langBase}work/azuridtwinup/`}>AzuridTwinUp</a>{t.communityArchive.sitpArchiveAfter}</p>
+          <details className="photo-disclosure"><summary>{t.communityArchive.standPhoto} <Arrow direction="down" /></summary><img src={`${base}media/evidence/azurid_sitp_stand.webp`} alt={t.communityArchive.standPhotoAlt} width={1200} height={989} loading="lazy" /></details>
         </div>
       </article>
-      <article className="record-entry"><div><h4>BATIWEST · Oran</h4><p className="record-meta">October 2026 · Visitor</p></div><div><p>I attended the construction exhibition at the Oran Convention Centre.</p></div></article>
+      <article className="record-entry"><div><h4>{t.communityArchive.batiwestTitle}</h4><p className="record-meta">{t.communityArchive.batiwestMeta}</p></div><div><p>{t.communityArchive.batiwestDesc}</p></div></article>
     </div>
   </section>;
 }
 
-function About({ base }: { base: string }) {
+function About({ langBase, data, t }: {
+  langBase: string;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
   return <section id="about" className="container section about" aria-labelledby="about-title">
-    <SectionHeading id="about-title" label="03 / Background" title="About me" />
-    <div className="about-grid"><div className="about-copy"><h3>From field capture to a 3D viewer</h3>
-      <p>I’m a final-year engineering and Master’s student at ESI-SBA, specializing in {identity.specialty}. As CTO and co-founder of Azurid, I work on photogrammetry and the browser tools used to inspect the resulting models. I also study learned reconstruction methods and Gaussian splatting.</p>
-      <p>From February to May 2026, I led a fourth-year AI/GIS project team and implemented its Arabic extraction module. During an earlier placement at Algérie Télécom in Batna in September 2025, I studied fibre-optic and 5G network principles.</p>
-      <div className="about-links"><a className="text-link" href={`${base}resume/`}>English and French CVs <Arrow /></a><a className="text-link" href={`${base}archive/`}>Project and community archive <Arrow /></a></div></div>
-      <dl className="about-facts"><div><dt>Education</dt><dd>{identity.school}</dd><dd>State Engineer’s and Master’s degrees in progress</dd><dd>Expected graduation · 2027</dd></div><div><dt>Based in</dt><dd>Sidi Bel Abbès, Algeria</dd></div><div><dt>Languages</dt><dd>Arabic · Native</dd><dd>French · TCF C2 (2026)</dd><dd>English · Professional working proficiency</dd></div><div><dt>Tools I use</dt><dd>Python, PyTorch, NumPy, Metashape, RealityScan, QGIS, TypeScript, Three.js, Babylon.js and NestJS</dd></div></dl>
+    <SectionHeading id="about-title" label={t.about.label} title={t.about.title} />
+    <div className="about-grid"><div className="about-copy"><h3>{t.about.heading}</h3>
+      <p>{t.about.p1(data.identity.specialty)}</p>
+      <p>{t.about.p2}</p>
+      <div className="about-links"><a className="text-link" href={`${langBase}resume/`}>{t.about.cvsLink} <Arrow /></a><a className="text-link" href={`${langBase}archive/`}>{t.about.archiveLink} <Arrow /></a></div></div>
+      <dl className="about-facts"><div><dt>{t.about.educationLabel}</dt><dd>{data.identity.school}</dd><dd>{t.about.degreeLine}</dd><dd>{t.about.graduationLine}</dd></div><div><dt>{t.about.basedInLabel}</dt><dd>{t.about.basedInValue}</dd></div><div><dt>{t.about.availabilityLabel}</dt><dd>{t.about.availabilityValue}</dd></div><div><dt>{t.about.languagesLabel}</dt>{t.about.languagesValues.map(v => <dd key={v}>{v}</dd>)}</div><div><dt>{t.about.toolsLabel}</dt><dd>{t.about.toolsValue}</dd></div></dl>
     </div>
   </section>;
 }
 
-function Home({ base, profile }: { base: string; profile: Profile }) {
-  return <><Hero base={base} profile={profile} /><div className="container"><ProfileNav base={base} active={profile} /></div><Work base={base} profile={profile} /><Community base={base} /><About base={base} /></>;
+function Home({ base, langBase, lang, profile, data, t }: {
+  base: string;
+  langBase: string;
+  lang: Lang;
+  profile: Profile;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
+  return <><Hero base={base} lang={lang} profile={profile} general={data.general} t={t} /><div className="container"><ProfileNav langBase={langBase} active={profile} allProfiles={data.profiles} t={t} /></div><Work base={base} langBase={langBase} lang={lang} profile={profile} data={data} t={t} /><Community base={base} langBase={langBase} data={data} t={t} /><About langBase={langBase} data={data} t={t} /></>;
 }
 
-function EvidenceLinks({ project }: { project: Project }) {
-  return <nav className="case-evidence-links actions" aria-label="Project evidence">
-    {project.repo && <a className="button button-solid" href={project.repo}>View source on GitHub <Arrow direction="up" /></a>}
+function EvidenceLinks({ project, t }: { project: Project; t: SiteUI }) {
+  const isAzurid = project.slug === 'azuridtwinup';
+  return <nav className="case-evidence-links actions" aria-label={t.caseStudy.evidenceAriaLabel}>
+    {project.repo && <a className="button button-solid" href={project.repo}>{t.caseStudy.viewSource} <Arrow direction="up" /></a>}
     {project.liveUrl && <a className="button button-outline" href={project.liveUrl.url} target="_blank" rel="noreferrer">{project.liveUrl.label} <Arrow direction="up" /></a>}
-    {project.walkthroughMedia && <a className="button button-solid" href="#walkthrough">Watch the walkthrough <Arrow direction="down" /></a>}
-    <a className="button button-outline" href="#outcome">Results and evidence <Arrow direction="down" /></a>
-    <a className="text-link" href="#limits">Scope and limitations <Arrow direction="down" /></a>
+    {isAzurid && <a className="button button-solid" href="#registration">{t.caseStudy.watchWalkthrough} <Arrow direction="down" /></a>}
+    <a className="button button-outline" href={isAzurid ? '#performance' : '#outcome'}>{isAzurid ? t.caseStudy.seeBenchmarks : t.caseStudy.resultsAndEvidence} <Arrow direction="down" /></a>
+    <a className="text-link" href={isAzurid ? '#research' : '#limits'}>{isAzurid ? t.caseStudy.limitsTrajectory : t.caseStudy.scopeAndLimits} <Arrow direction="down" /></a>
   </nav>;
 }
 
-function CaseStudy({ project, base }: { project: Project; base: string }) {
-  const sharedFocus = profiles.filter(profile => (profile.projects as readonly string[]).includes(project.slug));
-  const others = projects.filter(candidate => candidate !== project)
+function CaseStudy({ project, base, langBase, lang, data, t }: {
+  project: Project;
+  base: string;
+  langBase: string;
+  lang: Lang;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
+  const isAzurid = project.slug === 'azuridtwinup';
+  const sharedFocus = data.profiles.filter(profile => (profile.projects as readonly string[]).includes(project.slug));
+  const others = data.projects.filter(candidate => candidate !== project)
     .map(candidate => ({ project: candidate, relevance: sharedFocus.filter(profile => (profile.projects as readonly string[]).includes(candidate.slug)).length }))
     .sort((a, b) => b.relevance - a.relevance).slice(0, 3).map(candidate => candidate.project);
+  const evidenceGallery = project.evidenceImages?.length ? (
+    <div className={project.evidenceImages.length > 1 ? 'case-evidence-grid' : undefined}>
+      {project.evidenceImages.map(evidence => <figure key={evidence.path} className={`case-evidence${evidence.width < evidence.height ? ' case-evidence-portrait' : ''}`}><img src={`${base}${evidence.path}`} alt={evidence.alt} width={evidence.width} height={evidence.height} loading="lazy" decoding="async" /><figcaption>{evidence.caption}</figcaption></figure>)}
+    </div>
+  ) : null;
   return <article className="container case-page">
-    <a className="text-link back-link" href={`${base}#work`}><Arrow direction="left" /> Selected work</a>
-    <div className={`case-head${project.title.length > 32 ? ' case-head-long' : ''}`}><div><p className="eyebrow project-kicker">{project.category}</p><h1>{project.title}</h1><p className="case-lead">{project.lead}</p><EvidenceLinks project={project} />{project.demo && <div className="case-demo"><a className="button button-solid" href={`${base}${project.demo.path}`}>Open the interactive demo <Arrow /></a><p>{project.demo.note}</p></div>}</div><dl className="case-facts"><div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Project type</dt><dd>{project.status}</dd></div><div><dt>Tools</dt><dd>{project.stack.join(' · ')}</dd></div></dl></div>
-    <Figure project={project} base={base} detail />
-    <div className="case-body"><aside className="case-index"><p className="eyebrow">In this case study</p><nav aria-label="Case study sections">{project.context && <a href="#context">Context</a>}<a href="#problem">Problem</a><a href="#decisions">Engineering choices</a><a href="#outcome">Result</a><a href="#limits">Limits</a></nav>{project.repo && <a className="text-link" href={project.repo}>Source on GitHub <Arrow direction="up" /></a>}{project.walkthrough && <a className="text-link" href="#walkthrough">{project.walkthroughMedia ? 'Watch the walkthrough' : 'Request a walkthrough'} <Arrow direction="down" /></a>}</aside>
-      <div className="case-prose">{project.context && <section id="context"><p className="eyebrow">00</p><h2>Technical context</h2><p>{project.context}</p></section>}<section id="problem"><p className="eyebrow">01</p><h2>The problem</h2><p>{project.problem}</p></section><section id="decisions"><p className="eyebrow">02</p><h2>Engineering choices</h2>{project.decisions.map(decision => <div key={decision.title} className="decision"><h3>{decision.title}</h3><p>{decision.body}</p></div>)}</section>
-      <section id="outcome">
-        <p className="eyebrow">03</p>
-        <h2>Result</h2>
-        <p>{project.outcome}</p>
-        {project.facts.length > 0 && <dl className="outcome-facts">{project.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-        {project.slug === 'webgpu-spatial-engine' && <>
-          <RealModelEvidence base={base} />
-          <figure className="case-evidence synthetic-stage-preview">
-            <img src={`${base}media/virtual-staging/synthetic-viewer.webp`} alt="The interactive Babylon.js demo with a staged chair in the explicitly synthetic room." width="1440" height="900" loading="lazy" decoding="async" />
-            <figcaption>Interactive furniture placement · synthetic room</figcaption>
-          </figure>
-        </>}
-        {project.evidenceImages && project.evidenceImages.length > 0 && (
-          <div className={project.evidenceImages.length > 1 ? 'case-evidence-grid' : undefined}>
-            {project.evidenceImages.map(evidence => <figure key={evidence.path} className={`case-evidence${evidence.width < evidence.height ? ' case-evidence-portrait' : ''}`}><img src={`${base}${evidence.path}`} alt={evidence.alt} width={evidence.width} height={evidence.height} loading="lazy" decoding="async" /><figcaption>{evidence.caption}</figcaption></figure>)}
-          </div>
-        )}
-      </section>
-      <section id="limits"><p className="eyebrow">04</p><h2>Limits</h2><p>{project.limits}</p></section>
-      {project.walkthrough && <section id="walkthrough"><h2>AzuridTwinUp walkthrough</h2><p>Watch the earlier viewer demonstration or email me to discuss the architecture and acquisition workflow.</p><div className="actions"><a className="button button-solid" href={`mailto:${identity.email}?subject=AzuridTwinUp%20project%20discussion`}>Discuss the project <Arrow direction="up" /></a></div><p>The demonstration covers viewer behaviour. A technical discussion can also cover LiDAR and image acquisition, panorama and mesh alignment, coordinate qualification and processing choices.</p>{project.walkthroughMedia ? <>
-        <h3>Recorded viewer behaviour</h3><p>This 73-second technical recording uses two synthetic inspection bays to demonstrate station navigation and recovery from an interrupted load. The recording predates the current local authentication and preparation work.</p>
-        <video className="case-walkthrough" controls playsInline preload="none" poster={`${base}${project.walkthroughMedia.poster}`} aria-label="AzuridTwinUp Viewer B walkthrough with on-screen captions">
-          <source src={`${base}${project.walkthroughMedia.path}`} type="video/mp4" />
-        </video>
-        <details className="walkthrough-transcript"><summary>Read the walkthrough transcript</summary><ol>{project.walkthroughMedia.transcript.map(line => <li key={line}>{line}</li>)}</ol></details>
-      </> : <p>Get in touch to discuss the viewer and the engineering behind it.</p>}
-      {project.exhibitionMedia && <div id="exhibition" className="walkthrough-exhibition">
+    <a className="text-link back-link" href={`${langBase}#work`}><Arrow direction="left" /> {t.caseStudy.backToWork}</a>
+    <div className={`case-head${project.title.length > 32 ? ' case-head-long' : ''}`}>
+      <div>
+        <p className="eyebrow project-kicker">{project.category}</p>
+        <h1>{project.title}</h1>
+        <p className="case-lead">{project.lead}</p>
+        <EvidenceLinks project={project} t={t} />
+        {project.demo && <div className="case-demo"><a className="button button-solid" href={base + project.demo.path}>{t.caseStudy.openDemo} <Arrow /></a><p>{project.demo.note}</p></div>}
+      </div>
+      <dl className="case-facts">
+        <div><dt>{t.caseStudy.roleLabel}</dt><dd>{project.role}</dd></div>
+        <div><dt>{t.caseStudy.projectTypeLabel}</dt><dd>{project.status}</dd></div>
+        <div><dt>{t.caseStudy.toolsLabel}</dt><dd>{project.stack.join(' · ')}</dd></div>
+      </dl>
+      {isAzurid && <Figure project={project} base={base} lang={lang} detail />}
+    </div>
+    {!isAzurid && <Figure project={project} base={base} lang={lang} detail />}
+    <div className="case-body">
+      <aside className="case-index">
+        <p className="eyebrow">{t.caseStudy.inThisCaseStudy}</p>
+        <nav aria-label={t.caseStudy.sectionsAriaLabel}>
+          {isAzurid ? t.caseStudy.azuridSections.map(s => <a key={s.id} href={`#${s.id}`}>{s.label}</a>) : <>
+            {project.context && <a href="#context">{t.caseStudy.standardNav.context}</a>}
+            <a href="#problem">{t.caseStudy.standardNav.problem}</a>
+            <a href="#decisions">{t.caseStudy.standardNav.decisions}</a>
+            <a href="#outcome">{t.caseStudy.standardNav.outcome}</a>
+            <a href="#limits">{t.caseStudy.standardNav.limits}</a>
+          </>}
+          {project.exhibitionMedia && <a href="#exhibition">{t.caseStudy.exhibitionNav}</a>}
+        </nav>
+        {project.repo && <a className="text-link" href={project.repo}>{t.caseStudy.sourceOnGithub} <Arrow direction="up" /></a>}
+      </aside>
+      <div className="case-prose">
+      {isAzurid ? <AzuridCaseStudyContent base={base} email={data.identity.email} lang={lang} /> : <>
+        {project.context && <section id="context"><p className="eyebrow">{t.caseStudy.contextEyebrow}</p><h2>{t.caseStudy.contextHeading}</h2><p>{project.context}</p></section>}
+        <section id="problem"><p className="eyebrow">{t.caseStudy.problemEyebrow}</p><h2>{t.caseStudy.problemHeading}</h2><p>{project.problem}</p></section>
+        <section id="decisions"><p className="eyebrow">{t.caseStudy.decisionsEyebrow}</p><h2>{t.caseStudy.decisionsHeading}</h2>{project.decisions.map(decision => <div key={decision.title} className="decision"><h3>{decision.title}</h3><p>{decision.body}</p></div>)}</section>
+        <section id="outcome">
+          <p className="eyebrow">{t.caseStudy.outcomeEyebrow}</p>
+          <h2>{t.caseStudy.outcomeHeading}</h2>
+          <p>{project.outcome}</p>
+          {project.facts.length > 0 && <dl className="outcome-facts">{project.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+          {project.slug === 'webgpu-spatial-engine' && <RealModelEvidence base={base} lang={lang} />}
+          {!project.exhibitionMedia && evidenceGallery}
+        </section>
+        <section id="limits"><p className="eyebrow">{t.caseStudy.limitsEyebrow}</p><h2>{t.caseStudy.limitsHeading}</h2><p>{project.limits}</p></section>
+      </>}
+      {project.exhibitionMedia && <section id="exhibition" className="walkthrough-exhibition"><h2>{t.caseStudy.exhibitionHeading}</h2>
         <h3>{project.exhibitionMedia.heading}</h3>
         <p>{project.exhibitionMedia.description}</p>
         <video className="case-walkthrough" controls muted playsInline preload="none" poster={`${base}${project.exhibitionMedia.poster}`} aria-label={project.exhibitionMedia.ariaLabel}>
           <source src={`${base}${project.exhibitionMedia.path}`} type="video/mp4" />
         </video>
-      </div>}</section>}</div>
+        {evidenceGallery && <><h3>{t.caseStudy.exhibitionPhotosHeading}</h3>{evidenceGallery}</>}
+      </section>}</div>
     </div>
-    <div className="related"><h2>More case studies</h2><ul>{others.map(other => <li key={other.slug}><a href={`${base}work/${other.slug}/`}>{other.title}<Arrow /></a></li>)}</ul></div>
+    <div className="related"><h2>{t.caseStudy.moreCaseStudies}</h2><ul>{others.map(other => <li key={other.slug}><a href={`${langBase}work/${other.slug}/`}>{other.title}<Arrow /></a></li>)}</ul></div>
   </article>;
 }
 
-function Resume({ base }: { base: string }) {
+function Resume({ base, langBase, lang, t }: { base: string; langBase: string; lang: Lang; t: SiteUI }) {
+  const enCard = <article key="en">
+    <div>
+      <p className="eyebrow">{t.resume.cards.en.eyebrow}</p>
+      <h2>{t.resume.cards.en.title}</h2>
+      <p>{t.resume.cards.en.description}</p>
+    </div>
+    <div className="actions">
+      <Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>{t.resume.cards.en.button}</Download>
+    </div>
+  </article>;
+
+  const frCard = <article key="fr" className={lang === 'fr' ? 'resume-card-highlight' : undefined}>
+    <div>
+      <p className="eyebrow">{t.resume.cards.fr.eyebrow}</p>
+      <h2>{t.resume.cards.fr.title}</h2>
+      <p>{t.resume.cards.fr.description}</p>
+    </div>
+    <div className="actions">
+      <Download href={`${base}resumes/Youcef_Achouri_CV_Francais.pdf`}>{t.resume.cards.fr.button}</Download>
+    </div>
+  </article>;
+
   return <section className="container resume-page">
-    <a className="text-link back-link" href={base}><Arrow direction="left" /> Portfolio</a>
+    <a className="text-link back-link" href={langBase}><Arrow direction="left" /> {t.resume.backToPortfolio}</a>
     <div className="page-intro">
-      <p className="eyebrow">Curriculum vitae</p>
-      <h1>Curriculum vitae.</h1>
-      <p>Final-year State Engineer &amp; Master’s candidate in Artificial Intelligence and Data Sciences at ESI-SBA. Seeking a five- to six-month final-year research or R&amp;D internship from January 2027.</p>
+      <p className="eyebrow">{t.resume.eyebrow}</p>
+      <h1>{t.resume.heading}</h1>
+      <p>{t.resume.intro}</p>
     </div>
     <div className="resume-list">
-      <article>
-        <div>
-          <p className="eyebrow">English version · Worldwide</p>
-          <h2>Engineering &amp; Research Internship CV</h2>
-          <p>One page covering my engineering work at Azurid, selected projects, education and student leadership.</p>
-        </div>
-        <div className="actions">
-          <Download href={`${base}resumes/Youcef_Achouri_CV_English.pdf`}>Download PDF (English)</Download>
-        </div>
-      </article>
-      <article>
-        <div>
-          <p className="eyebrow">Version française · PFE 2027</p>
-          <h2>CV Ingénierie &amp; Recherche (PFE)</h2>
-          <p>Mon expérience chez Azurid, mes projets, ma formation et mes responsabilités associatives en une page.</p>
-        </div>
-        <div className="actions">
-          <Download href={`${base}resumes/Youcef_Achouri_CV_Francais.pdf`}>Télécharger PDF (Français)</Download>
-        </div>
-      </article>
+      {lang === 'fr' ? [frCard, enCard] : [enCard, frCard]}
     </div>
   </section>;
 }
 
-function Archive({ base }: { base: string }) {
+function Archive({ base, langBase, data, t }: {
+  base: string;
+  langBase: string;
+  data: ReturnType<typeof getLocalizedData>;
+  t: SiteUI;
+}) {
   return <section className="container archive-page">
-    <a className="text-link back-link" href={base}><Arrow direction="left" /> Portfolio</a>
+    <a className="text-link back-link" href={langBase}><Arrow direction="left" /> {t.archive.backToPortfolio}</a>
     <div className="page-intro">
-      <p className="eyebrow">2022–2026</p>
-      <h1>Projects and community.</h1>
-      <p>{totalArchiveEntries} catalogued entries across 3D vision, machine learning and software engineering, followed by my club roles, teaching, competitions and professional exhibitions.</p>
+      <p className="eyebrow">{t.archive.eyebrow}</p>
+      <h1>{t.archive.heading}</h1>
+      <p>{t.archive.intro(totalArchiveEntries)}</p>
     </div>
-    <nav className="profile-nav archive-nav" aria-label="Archive tracks">
-      <span className="profile-label">Jump to track</span>
-      <ul>{archiveGroups.map(group => <li key={group.id}><a href={`#${group.id}`}>{group.id === 'spatial-3d' ? 'Spatial & 3D Vision' : group.id === 'ai-ml-data' ? 'AI & ML Research' : 'Full-Stack & Frontend'}</a></li>)}<li><a href="#community-record">Clubs and events</a></li></ul>
+    <nav className="profile-nav archive-nav" aria-label={t.archive.navAriaLabel}>
+      <span className="profile-label">{t.archive.jumpToTrack}</span>
+      <ul>{data.archiveGroups.map(group => <li key={group.id}><a href={`#${group.id}`}>{t.archive.trackLabels[group.id as ArchiveGroupId]}</a></li>)}<li><a href="#community-record">{t.archive.clubsAndEvents}</a></li></ul>
     </nav>
-    {archiveGroups.map(group => <section key={group.id} id={group.id} className="archive-group" aria-labelledby={`title-${group.id}`}>
+    {data.archiveGroups.map(group => <section key={group.id} id={group.id} className="archive-group" aria-labelledby={`title-${group.id}`}>
       <div className="section-head">
         <div><p className="eyebrow">{group.eyebrow}</p><h2 id={`title-${group.id}`}>{group.title}</h2></div>
         <p className="section-note">{group.summary}</p>
       </div>
       <div className="archive-grid">{group.items.map(item => <article key={item.title} className="archive-card">
         <div className="archive-card-meta"><span className="eyebrow">{item.scope}</span><time>{item.year}</time></div>
-        <h3>{item.projectSlug ? <a href={`${base}work/${item.projectSlug}/`}>{item.title}</a> : item.title}</h3>
+        <h3>{item.projectSlug ? <a href={`${langBase}work/${item.projectSlug}/`}>{item.title}</a> : item.title}</h3>
         <p>{item.description}</p>
         <p className="project-stack">{item.stack}</p>
         <div className="archive-card-links">
-          {item.projectSlug && <a className="text-link" href={`${base}work/${item.projectSlug}/`}>Case study <Arrow /></a>}
-          {item.repo && <a className="text-link" href={item.repo}>GitHub <Arrow direction="up" /></a>}
-          {item.liveHref && <a className="text-link" href={item.liveHref.startsWith('http') ? item.liveHref : `${base}${item.liveHref}`}>Live preview <Arrow direction="up" /></a>}
+          {item.projectSlug && <a className="text-link" href={`${langBase}work/${item.projectSlug}/`}>{t.archive.caseStudyLink} <Arrow /></a>}
+          {item.repo && <a className="text-link" href={item.repo}>{t.archive.githubLink} <Arrow direction="up" /></a>}
+          {item.liveHref && <a className="text-link" href={item.liveHref.startsWith('http') ? item.liveHref : `${base}${item.liveHref}`}>{t.archive.livePreviewLink} <Arrow direction="up" /></a>}
         </div>
       </article>)}</div>
     </section>)}
-    <CommunityArchive base={base} />
+    <CommunityArchive base={base} langBase={langBase} data={data} t={t} />
   </section>;
 }
 
-export type Page = { kind: 'home'; profile: Profile } | { kind: 'case'; project: Project } | { kind: 'archive' } | { kind: 'resume' } | { kind: 'missing' };
+export function Site({ page, base, lang = 'en' }: { page: Page; base: string; lang?: Lang }) {
+  const t = ui[lang];
+  const data = getLocalizedData(lang);
+  const langBase = lang === 'fr' ? `${base}fr/` : base;
+  const altHref = `${lang === 'en' ? `${base}fr/` : base}${pageSubpath(page)}`;
 
-export function Site({ page, base }: { page: Page; base: string }) {
-  return <div id="top"><a className="skip-link" href="#main">Skip to content</a><Header base={base} profile={page.kind === 'home' ? page.profile : general} /><main id="main" tabIndex={-1}>
-    {page.kind === 'home' && <Home base={base} profile={page.profile} />}
-    {page.kind === 'case' && <CaseStudy base={base} project={page.project} />}
-    {page.kind === 'archive' && <Archive base={base} />}
-    {page.kind === 'resume' && <Resume base={base} />}
-    {page.kind === 'missing' && <section className="container page-intro missing"><p className="eyebrow">404</p><h1>Page not found.</h1><a className="button button-solid" href={base}>Back to portfolio <Arrow /></a></section>}
-  </main><Footer base={base} /></div>;
+  return <div id="top">
+    <a className="skip-link" href="#main">{t.skipToContent}</a>
+    <Header base={base} langBase={langBase} lang={lang} profile={page.kind === 'home' ? page.profile : data.general} altHref={altHref} t={t} />
+    <main id="main" tabIndex={-1}>
+      {page.kind === 'home' && <Home base={base} langBase={langBase} lang={lang} profile={page.profile} data={data} t={t} />}
+      {page.kind === 'case' && <CaseStudy base={base} langBase={langBase} lang={lang} project={page.project} data={data} t={t} />}
+      {page.kind === 'archive' && <Archive base={base} langBase={langBase} data={data} t={t} />}
+      {page.kind === 'resume' && <Resume base={base} langBase={langBase} lang={lang} t={t} />}
+      {page.kind === 'missing' && <section className="container page-intro missing"><p className="eyebrow">{t.missing.eyebrow}</p><h1>{t.missing.heading}</h1><a className="button button-solid" href={langBase}>{t.missing.backButton} <Arrow /></a></section>}
+    </main>
+    <Footer langBase={langBase} t={t} email={data.identity.email} github={data.identity.github} linkedin={data.identity.linkedin} name={data.identity.name} />
+  </div>;
 }

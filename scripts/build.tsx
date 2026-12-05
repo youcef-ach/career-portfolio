@@ -1,9 +1,13 @@
+import { fieldAssets } from '../src/field-evidence';
 import { copyFile, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { awards, community, projects } from '../src/data';
-import { identity, profiles } from '../src/profiles';
+import { awardsFr, communityFr, projectsFr } from '../src/data.fr';
+import { ui } from '../src/i18n';
+import { identity, profiles, type Lang } from '../src/profiles';
+import { identityFr, profilesFr } from '../src/profiles.fr';
 import { Site } from '../src/site';
 import type { Page } from '../src/site';
 
@@ -13,6 +17,14 @@ if (!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base)) throw new Error('SITE_BASE must sta
 const origin = (process.env.SITE_ORIGIN ?? 'https://youcef-achouri.vercel.app').replace(/\/$/, '');
 if (origin && new URL(origin).origin !== origin) throw new Error('SITE_ORIGIN must be an origin without a path');
 const privateReview = process.env.SITE_PUBLIC === 'false';
+
+if (profiles.length !== profilesFr.length ||
+    projects.length !== projectsFr.length ||
+    community.length !== communityFr.length ||
+    awards.length !== awardsFr.length ||
+    projects.some((p, i) => p.slug !== projectsFr[i].slug)) {
+  throw new Error('French dataset parity mismatch');
+}
 
 async function writeOutput(path: string, content: string) {
   const destination = join(dist, path);
@@ -61,14 +73,49 @@ async function copyDemoOutput(path: string) {
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 
-type Route = { path: string; page: Page; title: string; description: string };
+type Route = {
+  lang: Lang;
+  enPath: string;
+  path: string;
+  page: Page;
+  title: string;
+  description: string;
+};
+
+function createRoutes(lang: Lang): Route[] {
+  const prefix = lang === 'fr' ? 'fr/' : '';
+  const langProfiles = lang === 'fr' ? profilesFr : profiles;
+  const langProjects = lang === 'fr' ? projectsFr : projects;
+  const meta = ui[lang].buildMeta;
+
+  const baseRoutes: Omit<Route, 'lang' | 'path'>[] = [
+    ...langProfiles.map(profile => ({
+      enPath: profile.slug ? `focus/${profile.slug}/` : '',
+      page: { kind: 'home', profile } as const,
+      title: profile.title,
+      description: profile.description,
+    })),
+    ...langProjects.map(project => ({
+      enPath: `work/${project.slug}/`,
+      page: { kind: 'case', project } as const,
+      title: project.title,
+      description: project.summary,
+    })),
+    { enPath: 'archive/', page: { kind: 'archive' }, title: meta.archiveTitle, description: meta.archiveDescription },
+    { enPath: 'resume/', page: { kind: 'resume' }, title: meta.resumeTitle, description: meta.resumeDescription },
+    { enPath: '404.html', page: { kind: 'missing' }, title: meta.missingTitle, description: meta.missingDescription },
+  ];
+
+  return baseRoutes.map(r => ({
+    ...r,
+    lang,
+    path: `${prefix}${r.enPath}`,
+  }));
+}
 
 const routes: Route[] = [
-  ...profiles.map(profile => ({ path: profile.slug ? `focus/${profile.slug}/` : '', page: { kind: 'home', profile } as const, title: profile.title, description: profile.description })),
-  ...projects.map(project => ({ path: `work/${project.slug}/`, page: { kind: 'case', project } as const, title: project.title, description: project.summary })),
-  { path: 'archive/', page: { kind: 'archive' }, title: 'Projects and community (2022–2026)', description: 'Projects in 3D vision, AI and software engineering, with a record of club leadership, teaching and professional exhibitions.' },
-  { path: 'resume/', page: { kind: 'resume' }, title: 'Curriculum vitae', description: 'Official English and French PFE internship CVs for Achouri Youcef Islem.' },
-  { path: '404.html', page: { kind: 'missing' }, title: 'Page not found', description: 'Return to the engineering portfolio.' },
+  ...createRoutes('en'),
+  ...createRoutes('fr'),
 ];
 
 async function build() {
@@ -90,13 +137,12 @@ async function build() {
   const cssName = `assets/site-${createHash('sha256').update(css).digest('hex').slice(0, 10)}.css`;
   await writeOutput(cssName, css);
   const publicAssets = new Set([
-    'mark.svg', 'media/virtual-staging/synthetic-viewer.webp', 'media/dqn-results.png',
+    'mark.svg', 'media/virtual-staging/real-viewer-hero.webp', 'media/dqn-results.png',
     'media/evidence/welcome_day_stage.webp',
-    'media/azurid-capture-isolation.svg', 'media/azurid-capture-isolation-mobile.svg',
+    ...fieldAssets,
     ...community.map(story => story.image),
     ...awards.map(award => award.image),
     ...projects.flatMap(project => project.evidenceImages?.map(evidence => evidence.path) ?? []),
-    ...projects.flatMap(project => project.walkthroughMedia ? [project.walkthroughMedia.path, project.walkthroughMedia.poster] : []),
     ...projects.flatMap(project => project.exhibitionMedia ? [project.exhibitionMedia.path, project.exhibitionMedia.poster] : []),
     'media/azurid-sitp-highlights.mp4',
     'media/azurid-sitp-highlights.webp',
@@ -115,13 +161,27 @@ async function build() {
   }
 
   await Promise.all(routes.map(async route => {
-    const title = escapeHtml(`${identity.name} · ${route.title}`);
+    const routeIdentity = route.lang === 'fr' ? identityFr : identity;
+    const title = escapeHtml(`${routeIdentity.name} · ${route.title}`);
     const description = escapeHtml(route.description);
-    const canonical = origin ? `${origin}${base}${route.path}` : '';
+    const hasCanonical = Boolean(origin && route.page.kind !== 'missing');
+    const canonical = hasCanonical ? `${origin}${base}${route.path}` : '';
+    const enUrl = hasCanonical ? `${origin}${base}${route.enPath}` : '';
+    const frUrl = hasCanonical ? `${origin}${base}fr/${route.enPath}` : '';
     const indexable = !privateReview && route.page.kind !== 'missing';
-    const html = renderToStaticMarkup(<Site page={route.page} base={base} />);
+    const html = renderToStaticMarkup(<Site page={route.page} base={base} lang={route.lang} />);
+    const headLinks = hasCanonical
+      ? [
+          `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+          `<meta property="og:url" content="${escapeHtml(canonical)}">`,
+          `<link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}">`,
+          `<link rel="alternate" hreflang="fr" href="${escapeHtml(frUrl)}">`,
+          `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}">`,
+        ].join('\n  ')
+      : '';
+
     const document = `<!doctype html>
-<html lang="en">
+<html lang="${route.lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,11 +189,13 @@ async function build() {
   <title>${title}</title>
   <meta name="description" content="${description}">
   <meta name="robots" content="${indexable ? 'index,follow' : 'noindex,nofollow'}">
+  <meta property="og:locale" content="${route.lang === 'fr' ? 'fr_FR' : 'en_US'}">
+  <meta property="og:locale:alternate" content="${route.lang === 'fr' ? 'en_US' : 'fr_FR'}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:type" content="website">
   <meta property="og:image" content="${escapeHtml(`${origin}${base}media/evidence/welcome_day_stage.webp`)}">
-  ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">\n  <meta property="og:url" content="${escapeHtml(canonical)}">` : ''}
+  ${headLinks}
   <link rel="icon" href="${base}mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${base}${cssName}">
 </head>

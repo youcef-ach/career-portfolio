@@ -1,3 +1,5 @@
+export type Lang = 'en' | 'fr';
+
 export const identity = {
   name: 'Achouri Youcef Islem',
   school: 'École Nationale Supérieure d’Informatique de Sidi Bel Abbès (ESI-SBA)',
@@ -6,6 +8,16 @@ export const identity = {
   github: 'https://github.com/youcef-ach',
   linkedin: 'https://www.linkedin.com/in/youcef-achouri/',
 };
+
+export interface ProfileDef {
+  readonly slug: string;
+  readonly label: string;
+  readonly title: string;
+  readonly statement: string;
+  readonly description: string;
+  readonly projects: readonly string[];
+  readonly pdf: string;
+}
 
 export const profiles = [
   {
@@ -44,9 +56,10 @@ export const profiles = [
     projects: ['azuridtwinup', 'webgpu-spatial-engine', 'majara-frontend', 'clinical-consultation-workflow'],
     pdf: 'Youcef_Achouri_CV_English.pdf',
   },
-] as const;
+] as const satisfies readonly ProfileDef[];
 
-export type Profile = typeof profiles[number];
+export type Profile = ProfileDef;
+export type ProfileSlug = (typeof profiles)[number]['slug'];
 
 export interface SupportingProject {
   title: string;
@@ -78,25 +91,25 @@ const panoriha: SupportingProject = {
 };
 
 export interface ArchiveEntry {
-  title: string;
-  year: string;
-  scope: string;
-  stack: string;
-  description: string;
-  projectSlug?: string;
-  repo?: string;
-  liveHref?: string;
+  readonly title: string;
+  readonly year: string;
+  readonly scope: string;
+  readonly stack: string;
+  readonly description: string;
+  readonly projectSlug?: string;
+  readonly repo?: string;
+  readonly liveHref?: string;
 }
 
 export interface ArchiveGroup {
-  id: string;
-  eyebrow: string;
-  title: string;
-  summary: string;
-  items: ArchiveEntry[];
+  readonly id: string;
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly items: readonly ArchiveEntry[];
 }
 
-export const archiveGroups: ArchiveGroup[] = [
+export const archiveGroupsRaw = [
   {
     id: 'spatial-3d',
     eyebrow: 'Track 01 · 2024 – 2026',
@@ -147,10 +160,11 @@ export const archiveGroups: ArchiveGroup[] = [
       {
         title: 'Early Interactive 3D Developer Portfolio',
         year: '2025',
-        scope: 'Public Repo',
+        scope: 'Public Repo · Live Vercel Deployment',
         stack: 'React · Three.js · React Three Fiber · Drei · GLB / FBX · Ant Design · GSAP',
         description: 'My earlier 3D web portfolio rendering animated custom GLB/FBX characters alongside interactive project cards for Sofi, E-commerce, ESI-SBA 360 Tour, and Admin Dashboard.',
         repo: 'https://github.com/youcef-ach/portfolio',
+        liveHref: 'https://three-js-project-blond.vercel.app',
       },
       {
         title: 'Three-Fiber 3D Keyboard Study',
@@ -340,14 +354,19 @@ export const archiveGroups: ArchiveGroup[] = [
       {
         title: 'Nike landing page and early CSS exercises',
         year: '2023 – 2025',
-        scope: 'Public repository · Implementation study',
+        scope: 'Public repository · Implementation study · Live site',
         stack: 'React 18 · Tailwind CSS · HTML5 · Responsive Grids',
         description: 'I implemented the Nike page from a supplied design, then reviewed the tutorial. It includes a product colour selector and responsive layouts. Other early exercises included a coffee-shop page and a farm dashboard.',
         repo: 'https://github.com/youcef-ach/Nike-landing-page',
+        liveHref: 'https://nike-website-topaz.vercel.app',
       },
     ],
   },
-];
+] as const satisfies readonly ArchiveGroup[];
 
-export const spatialWork: SupportingProject[] = [panoriha, clinicalWorkflow, voicePrototype];
-export const appliedAiWork: SupportingProject[] = [voicePrototype];
+export const archiveGroups: readonly ArchiveGroup[] = archiveGroupsRaw;
+export type ArchiveGroupId = (typeof archiveGroupsRaw)[number]['id'];
+export type ArchiveItemTitle<G extends ArchiveGroupId> = Extract<(typeof archiveGroupsRaw)[number], { id: G }>['items'][number]['title'];
+
+export const spatialWork: readonly SupportingProject[] = [panoriha, clinicalWorkflow, voicePrototype];
+export const appliedAiWork: readonly SupportingProject[] = [voicePrototype];

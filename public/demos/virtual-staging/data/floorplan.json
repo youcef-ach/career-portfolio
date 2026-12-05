@@ -1,0 +1,559 @@
+{
+  "schema_version": 1,
+  "storey_count": 1,
+  "storeys": [
+    {
+      "storey": 0,
+      "rooms": [
+        {
+          "room_id": "s0_room_00",
+          "polygon": [
+            [
+              -21.484,
+              14.282
+            ],
+            [
+              -21.485,
+              7.514
+            ],
+            [
+              -25.543,
+              7.197
+            ],
+            [
+              -25.568,
+              14.283
+            ],
+            [
+              -21.484,
+              14.282
+            ]
+          ]
+        },
+        {
+          "room_id": "s0_room_01",
+          "polygon": [
+            [
+              -23.479,
+              1.333
+            ],
+            [
+              -22.888,
+              1.335
+            ],
+            [
+              -22.888,
+              -3.323
+            ],
+            [
+              -27.989,
+              -3.308
+            ],
+            [
+              -28.08,
+              -2.442
+            ],
+            [
+              -28.982,
+              -2.401
+            ],
+            [
+              -29.01,
+              0.345
+            ],
+            [
+              -28.037,
+              0.333
+            ],
+            [
+              -27.983,
+              1.317
+            ],
+            [
+              -24.332,
+              1.33
+            ],
+            [
+              -23.472,
+              0.156
+            ],
+            [
+              -23.479,
+              1.333
+            ]
+          ]
+        },
+        {
+          "room_id": "s0_room_02",
+          "polygon": [
+            [
+              -20.465,
+              10.515
+            ],
+            [
+              -15.306,
+              10.507
+            ],
+            [
+              -15.338,
+              7.741
+            ],
+            [
+              -20.465,
+              7.722
+            ],
+            [
+              -20.465,
+              10.515
+            ]
+          ]
+        },
+        {
+          "room_id": "s0_room_03",
+          "polygon": [
+            [
+              -28.078,
+              1.316
+            ],
+            [
+              -28.099,
+              6.997
+            ],
+            [
+              -26.714,
+              7.106
+            ],
+            [
+              -25.818,
+              7.102
+            ],
+            [
+              -25.991,
+              1.324
+            ],
+            [
+              -28.078,
+              1.316
+            ]
+          ]
+        },
+        {
+          "room_id": "s0_room_04",
+          "polygon": [
+            [
+              -21.484,
+              10.516
+            ],
+            [
+              -20.465,
+              10.515
+            ],
+            [
+              -20.465,
+              8.311
+            ],
+            [
+              -21.485,
+              8.353
+            ],
+            [
+              -21.484,
+              10.516
+            ]
+          ]
+        }
+      ],
+      "sweeps": [
+        {
+          "uuid": "2a8604496dfa42d3916768694475c2a4",
+          "index": 45,
+          "x": -18.329,
+          "z": 9.496
+        },
+        {
+          "uuid": "bf73b36bb69b46d4a524bd0cf2027467",
+          "index": 46,
+          "x": -20.861,
+          "z": 9.402
+        },
+        {
+          "uuid": "bc299055acfc411facf95e1df35e4404",
+          "index": 47,
+          "x": -21.954,
+          "z": 9.429
+        },
+        {
+          "uuid": "2755a3399d024882b398e7c4408f1fd5",
+          "index": 48,
+          "x": -23.856,
+          "z": 9.441
+        },
+        {
+          "uuid": "374889945a2947e9a497d9c85eeba377",
+          "index": 49,
+          "x": -23.547,
+          "z": 10.846
+        },
+        {
+          "uuid": "6a4d169dca6f4e2c981044b23f589a1d",
+          "index": 50,
+          "x": -22.911,
+          "z": 12.693
+        },
+        {
+          "uuid": "df10cb83b0fd4bebb470bd02f89dc158",
+          "index": 51,
+          "x": -24.298,
+          "z": 12.787
+        },
+        {
+          "uuid": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "index": 52,
+          "x": -24.585,
+          "z": 7.335
+        },
+        {
+          "uuid": "9587353a2611473d97db87b39f7d4f6c",
+          "index": 53,
+          "x": -24.44,
+          "z": 5.77
+        },
+        {
+          "uuid": "06e781d7bd2e45a5937dc47795cad24a",
+          "index": 54,
+          "x": -26.856,
+          "z": 5.523
+        },
+        {
+          "uuid": "0ff39829bae84fe2941bc36bdf4a83c4",
+          "index": 55,
+          "x": -24.608,
+          "z": 4.796
+        },
+        {
+          "uuid": "096d46facc654cfcab975c22d5c823ff",
+          "index": 56,
+          "x": -24.343,
+          "z": 2.14
+        },
+        {
+          "uuid": "330b04d92caa47ac9da040cb87d26cb4",
+          "index": 57,
+          "x": -26.962,
+          "z": 2.608
+        },
+        {
+          "uuid": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "index": 58,
+          "x": -27.154,
+          "z": 1.13
+        },
+        {
+          "uuid": "0c16424acf3c49f8906064d25a842fdd",
+          "index": 59,
+          "x": -26.991,
+          "z": -0.131
+        },
+        {
+          "uuid": "06836f5f6ba34703ae3f2fa860256202",
+          "index": 60,
+          "x": -28.417,
+          "z": -0.075
+        },
+        {
+          "uuid": "fc09197b535b435c934ba4dd890490c3",
+          "index": 61,
+          "x": -26.559,
+          "z": -1.897
+        },
+        {
+          "uuid": "802dd7438db243808716cce6f89b567d",
+          "index": 62,
+          "x": -28.459,
+          "z": -2.041
+        },
+        {
+          "uuid": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "index": 63,
+          "x": -25.475,
+          "z": -1.922
+        },
+        {
+          "uuid": "7f21b9106a5542bbaf5136fa958bc74f",
+          "index": 64,
+          "x": -24.207,
+          "z": -2.011
+        },
+        {
+          "uuid": "0f5deab389c24499998bd265254d0447",
+          "index": 65,
+          "x": -24.227,
+          "z": -0.03
+        }
+      ],
+      "edges": [
+        {
+          "from": "9587353a2611473d97db87b39f7d4f6c",
+          "to": "0ff39829bae84fe2941bc36bdf4a83c4",
+          "portal": false
+        },
+        {
+          "from": "fc09197b535b435c934ba4dd890490c3",
+          "to": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "portal": false
+        },
+        {
+          "from": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "0c16424acf3c49f8906064d25a842fdd",
+          "portal": false
+        },
+        {
+          "from": "6a4d169dca6f4e2c981044b23f589a1d",
+          "to": "df10cb83b0fd4bebb470bd02f89dc158",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "06836f5f6ba34703ae3f2fa860256202",
+          "portal": false
+        },
+        {
+          "from": "2755a3399d024882b398e7c4408f1fd5",
+          "to": "374889945a2947e9a497d9c85eeba377",
+          "portal": false
+        },
+        {
+          "from": "330b04d92caa47ac9da040cb87d26cb4",
+          "to": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "portal": true
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "06836f5f6ba34703ae3f2fa860256202",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "fc09197b535b435c934ba4dd890490c3",
+          "portal": false
+        },
+        {
+          "from": "bc299055acfc411facf95e1df35e4404",
+          "to": "2755a3399d024882b398e7c4408f1fd5",
+          "portal": false
+        },
+        {
+          "from": "fc09197b535b435c934ba4dd890490c3",
+          "to": "802dd7438db243808716cce6f89b567d",
+          "portal": false
+        },
+        {
+          "from": "374889945a2947e9a497d9c85eeba377",
+          "to": "6a4d169dca6f4e2c981044b23f589a1d",
+          "portal": false
+        },
+        {
+          "from": "06836f5f6ba34703ae3f2fa860256202",
+          "to": "802dd7438db243808716cce6f89b567d",
+          "portal": false
+        },
+        {
+          "from": "7f21b9106a5542bbaf5136fa958bc74f",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "374889945a2947e9a497d9c85eeba377",
+          "to": "df10cb83b0fd4bebb470bd02f89dc158",
+          "portal": false
+        },
+        {
+          "from": "bc299055acfc411facf95e1df35e4404",
+          "to": "374889945a2947e9a497d9c85eeba377",
+          "portal": false
+        },
+        {
+          "from": "2755a3399d024882b398e7c4408f1fd5",
+          "to": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "portal": false
+        },
+        {
+          "from": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "portal": false
+        },
+        {
+          "from": "fc09197b535b435c934ba4dd890490c3",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "802dd7438db243808716cce6f89b567d",
+          "portal": false
+        },
+        {
+          "from": "06836f5f6ba34703ae3f2fa860256202",
+          "to": "fc09197b535b435c934ba4dd890490c3",
+          "portal": false
+        },
+        {
+          "from": "0ff39829bae84fe2941bc36bdf4a83c4",
+          "to": "096d46facc654cfcab975c22d5c823ff",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "06e781d7bd2e45a5937dc47795cad24a",
+          "to": "330b04d92caa47ac9da040cb87d26cb4",
+          "portal": false
+        },
+        {
+          "from": "802dd7438db243808716cce6f89b567d",
+          "to": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "portal": false
+        },
+        {
+          "from": "fc09197b535b435c934ba4dd890490c3",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "fc09197b535b435c934ba4dd890490c3",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "0c16424acf3c49f8906064d25a842fdd",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "bc299055acfc411facf95e1df35e4404",
+          "to": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "portal": false
+        },
+        {
+          "from": "2755a3399d024882b398e7c4408f1fd5",
+          "to": "df10cb83b0fd4bebb470bd02f89dc158",
+          "portal": false
+        },
+        {
+          "from": "2755a3399d024882b398e7c4408f1fd5",
+          "to": "6a4d169dca6f4e2c981044b23f589a1d",
+          "portal": false
+        },
+        {
+          "from": "bc299055acfc411facf95e1df35e4404",
+          "to": "6a4d169dca6f4e2c981044b23f589a1d",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "802dd7438db243808716cce6f89b567d",
+          "portal": false
+        },
+        {
+          "from": "06836f5f6ba34703ae3f2fa860256202",
+          "to": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "12a156fc9a1d47b79ed2f6fdc4804278",
+          "portal": false
+        },
+        {
+          "from": "9587353a2611473d97db87b39f7d4f6c",
+          "to": "096d46facc654cfcab975c22d5c823ff",
+          "portal": false
+        },
+        {
+          "from": "374889945a2947e9a497d9c85eeba377",
+          "to": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "portal": false
+        },
+        {
+          "from": "330b04d92caa47ac9da040cb87d26cb4",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": true
+        },
+        {
+          "from": "bc299055acfc411facf95e1df35e4404",
+          "to": "df10cb83b0fd4bebb470bd02f89dc158",
+          "portal": false
+        },
+        {
+          "from": "06836f5f6ba34703ae3f2fa860256202",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "802dd7438db243808716cce6f89b567d",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "4e1abd1c99734ea0bbbadadbd83b11c7",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "06836f5f6ba34703ae3f2fa860256202",
+          "to": "7f21b9106a5542bbaf5136fa958bc74f",
+          "portal": false
+        },
+        {
+          "from": "802dd7438db243808716cce6f89b567d",
+          "to": "0f5deab389c24499998bd265254d0447",
+          "portal": false
+        },
+        {
+          "from": "df10cb83b0fd4bebb470bd02f89dc158",
+          "to": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "portal": false
+        },
+        {
+          "from": "6a4d169dca6f4e2c981044b23f589a1d",
+          "to": "fcf23d9fb29a42098832bd8f65d6c24f",
+          "portal": false
+        },
+        {
+          "from": "6a4d169dca6f4e2c981044b23f589a1d",
+          "to": "9587353a2611473d97db87b39f7d4f6c",
+          "portal": true
+        },
+        {
+          "from": "2a8604496dfa42d3916768694475c2a4",
+          "to": "9587353a2611473d97db87b39f7d4f6c",
+          "portal": true
+        }
+      ],
+      "bounds": {
+        "min_x": -29.01,
+        "max_x": -15.306,
+        "min_z": -3.323,
+        "max_z": 14.283
+      }
+    }
+  ]
+}

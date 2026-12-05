@@ -1,59 +1,71 @@
 export interface Project {
-  slug: string;
-  category: string;
-  title: string;
-  summary: string;
-  role: string;
-  stack: string[];
-  status: string;
-  repo?: string;
-  liveUrl?: { url: string; label: string };
-  demo?: { path: string; note: string };
-  walkthrough?: boolean;
-  walkthroughMedia?: { path: string; poster: string; transcript: string[] };
-  exhibitionMedia?: { path: string; poster: string; ariaLabel: string; heading: string; description: string };
-  evidenceImages?: { path: string; alt: string; caption: string; width: number; height: number }[];
-  lead: string;
-  context?: string;
-  problem: string;
-  decisions: { title: string; body: string }[];
-  outcome: string;
-  limits: string;
-  facts: { label: string; value: string }[];
+  readonly slug: string;
+  readonly category: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly role: string;
+  readonly stack: readonly string[];
+  readonly status: string;
+  readonly repo?: string;
+  readonly liveUrl?: { readonly url: string; readonly label: string };
+  readonly demo?: { readonly path: string; readonly note: string };
+  readonly exhibitionMedia?: { readonly path: string; readonly poster: string; readonly ariaLabel: string; readonly heading: string; readonly description: string };
+  readonly evidenceImages?: readonly { readonly path: string; readonly alt: string; readonly caption: string; readonly width: number; readonly height: number }[];
+  readonly lead: string;
+  readonly context?: string;
+  readonly problem: string;
+  readonly decisions: readonly { readonly title: string; readonly body: string }[];
+  readonly outcome: string;
+  readonly limits: string;
+  readonly facts: readonly { readonly label: string; readonly value: string }[];
 }
 
-export const projects: Project[] = [
+export interface CommunityStory {
+  readonly image: string;
+  readonly width: number;
+  readonly height: number;
+  readonly group: string;
+  readonly eyebrow: string;
+  readonly source?: string;
+  readonly title: string;
+  readonly body: string;
+  readonly alt: string;
+  readonly featured: boolean;
+}
+
+export interface Award {
+  readonly title: string;
+  readonly year: string;
+  readonly result: string;
+  readonly detail: string;
+  readonly image: string;
+  readonly width: number;
+  readonly height: number;
+  readonly projectSlug?: string;
+}
+
+export const projectsRaw = [
   {
     "slug": "azuridtwinup",
-    "category": "Industrial digital twin platform",
+    "category": "Geometric Computer Vision · Spatial Computing",
     "title": "AzuridTwinUp",
-    "summary": "I built tools for inspecting drone and terrestrial captures in the browser, from station-to-station panoramas and spatial tags to measurements and terrain heatmaps.",
-    "role": "CTO and co-founder of Azurid · field capture, photogrammetry and 3D inspection software",
+    "summary": "Industrial digital-twin processing pipeline and WebGL2 viewer I architected end-to-end: fusing 550-station terrestrial LiDAR with UAV still and extracted video-TIFF photogrammetry into streamed meshes, 360° panoramas, measurements, and GIS terrain views.",
+    "role": "CTO & co-founder of Azurid · End-to-end pipeline & 3D/360° viewer architecture",
     "stack": [
-      "Agisoft Metashape",
       "RealityScan",
+      "Agisoft Metashape",
+      "CloudCompare",
       "QGIS",
       "Python",
-      "React",
       "Three.js",
+      "WebGL2",
+      "TypeScript",
+      "React",
       "NestJS",
-      "Prisma"
+      "Prisma",
+      "MinIO"
     ],
-    "status": "Private industrial platform · March 2026–present",
-    "walkthrough": true,
-    "walkthroughMedia": {
-      "path": "media/azurid-walkthrough.mp4",
-      "poster": "media/azurid-walkthrough.webp",
-      "transcript": [
-        "0:00–0:07 · Industrial 360° inspection in the browser. The walkthrough shows panoramic navigation with a synthetic scene.",
-        "0:07–0:22 · Choose a station and drag to inspect the scene. The viewer moves between panoramas aligned with the 3D mesh.",
-        "0:22–0:33 · Two bays reuse scan_0. The panorama lookup is scoped to the capture. Separate shared-cache tests exercise both request orders.",
-        "0:33–0:42 · Switch from Synthetic Bay A to Synthetic Bay B and open Station 1. The selected capture determines which panorama loads.",
-        "0:42–0:52 · A deliberate missing panorama interrupts a station request. A working station can still open afterward.",
-        "0:52–1:02 · Measurement is unavailable for an unqualified frame. A metric coordinate frame and supported up axis are required.",
-        "1:02–1:13 · The recording reports 104 behavioural tests for the earlier isolated checkpoint."
-      ]
-    },
+    "status": "Industrial digital twin platform · March 2026–present",
     "exhibitionMedia": {
       "path": "media/azurid-sitp-highlights.mp4",
       "poster": "media/azurid-sitp-highlights.webp",
@@ -91,65 +103,41 @@ export const projects: Project[] = [
         "height": 900
       }
     ],
-    "lead": "As CTO and co-founder of Azurid, I processed more than 2,000 drone and terrestrial photographs with ground control points and built the inspection tools for AzuridTwinUp. Users can move between panoramic stations, attach tags to locations, take measurements in a qualified metric frame, and inspect elevation and slope heatmaps.",
-    "context": "For exterior sites, we combined drone overviews with closer terrestrial images. For interiors, we worked with Matterport Pro3 scans, station poses and panoramas. In the field workflow I checked how the geometry aligned. In the viewer I checked that each selected station loaded the corresponding panorama.",
-    "problem": "An inspection viewer needs consistent geometry and station poses, capture-scoped imagery, and a recovery path when a panorama fails to load. Measurements also require a qualified coordinate frame.",
+    "lead": "As CTO and co-founder of Azurid, I planned, architected, and implemented the processing pipeline and real-time browser viewer behind AzuridTwinUp. The work spans multi-sensor field acquisition across oil-and-gas, industrial plants, and civil corridors, photogrammetric reconstruction and custom video-TIFF extraction, coordinate-frame reconciliation, GPU cubemap/depth rendering in WebGL2, and explicit separation between visual meshes and verified metric frames.",
+    "context": "Industrial captures span Matterport Pro3 terrestrial LiDAR (550 stations on El-Merk 02; 10 stations on Four-Intérieur) and multi-thousand-image aerial/terrestrial photogrammetry blocks (2,386 stills + 945 video TIFFs on FIAT; 2,044 mixed route inputs).",
+    "problem": "Transforming physical scans and drone imagery into reliable browser inspection tools breaks down if multi-view alignment, coordinate conventions, GPU memory budgets, and measurement authority are left implicit.",
     "decisions": [
       {
-        "title": "Planning overlap and ground control",
-        "body": "Repetitive metal surfaces and large changes in viewpoint left gaps in some reconstructions. I used overlapping aerial and ground photographs and distributed ground control points across the site, then checked the alignment in Metashape and RealityScan."
+        "title": "Isolate photogrammetric priors from visual reconstruction",
+        "body": "Custom video-to-TIFF extraction (dji_pipeline.py) splits variable zoom and still/video calibration groups while withholding relative takeoff altitude and coarse gimbal priors."
       },
       {
-        "title": "Preparing terrain products for GIS",
-        "body": "I scripted photogrammetry steps in Python and prepared digital terrain and surface models, orthomosaics and 3D Tiles. I checked the coordinate reference system and inspected the elevation layers in QGIS."
+        "title": "Preserve exact orientation across E57 Z-up and WebGL2 shaders",
+        "body": "Set A lossless cubemap permutations, Stage D containment/quaternion checks, and transposed inverse rotation matrices align terrestrial panoramas and RG-packed uint16 depth bubbles with MatterPak geometry."
       },
       {
-        "title": "Studying alternatives to the field workflow",
-        "body": "I studied COLMAP for classical structure from motion and multi-view stereo, Gaussian splatting and surface reconstruction (3DGS, 2DGS and SuGaR), and learned reconstruction methods (DUSt3R, MASt3R, VGGSfM, VGGT and MapAnything). To explore sparse-view reconstruction, I ran small VGGT experiments within my workstation’s GPU memory limits."
-      },
-      {
-        "title": "Connecting scan and terrain data to inspection tools",
-        "body": "I prepared E57 point-cloud data and tiled 3D assets for browser delivery. I built station navigation, spatial tags, metric measurement tools and elevation and slope heatmaps in the React and Three.js application, backed by NestJS and Prisma. Station poses align the panoramas with the mesh. Measurements require a qualified coordinate frame."
-      },
-      {
-        "title": "Scope texture lookups and recover from navigation failures",
-        "body": "The KTX2 texture cache is keyed on (captureId, stationId) rather than stationId alone, preventing cross-capture texture leaks when two captures share station identifiers. When a panorama upload fails or a station transition is interrupted, the viewer resets its transition state and releases pending GPU resource leases (WebGL textures and buffers), so the next navigation attempt starts clean."
-      },
-      {
-        "title": "Validate coordinate frames before reporting measurements",
-        "body": "The earlier recording shows measurement disabled for an unqualified frame. The newer R5 descriptor explicitly marks the frame unknown and leaves navigation available."
-      },
-      {
-        "title": "Refuse stale preparation checkpoints",
-        "body": "Resume checks bind a job to its input bytes, including station metadata and consumed panorama files. A regression reproduced acceptance of changed files at the same paths; the correction rejects those changes and allows an unchanged retry. These checks use synthetic files and do not establish conversion quality."
+        "title": "Quantify encoding, geometry, and Mali-G52 shader bottlenecks",
+        "body": "Production builds show Stage I KTX2 encoding takes 66–75% of runtime, Meshopt shrinks LOD1 geometry by 88–92%, and profiling on OPPO Mali-G52 MC2 isolated an ~81 ms fragment uniform copy-in bottleneck."
       }
     ],
-    "outcome": "The field workflow produced terrain and surface layers for GIS inspection, and I demonstrated the platform to visitors at Azurid’s stand during SITP in Algiers in November 2026. The public recording shows the browser viewer moving between synthetic capture stations, recovering from a missing panorama and disabling measurements when the coordinate frame is unqualified.",
-    "limits": "The public walkthrough uses two synthetic bays. Survey accuracy for a particular site would require independent check points, a declared reference frame and reported errors. The neural reconstruction work was exploratory and limited by workstation memory.",
+    "outcome": "Validated end-to-end builds spanning a 550-station facility (56,100 KTX2 tiles, 6,010.99 MB package, 7.42 h runtime) and a 10-station furnace inspection release (1,020 tiles, 128.81 MB, 798.2 s pipeline), alongside browser walkthroughs on desktop and OPPO A38.",
+    "limits": "Surveyed Ground Control Points (GCPs) and independent Ground Test checkpoints remain absent on the demonstration scenes shown; uncalibrated viewer readings are flagged as indicative model units until tied to verified control frames.",
     "facts": [
       {
-        "label": "Viewer evidence",
-        "value": "Station navigation and load recovery"
+        "label": "Largest LiDAR build",
+        "value": "550 stations · 56,100 KTX2 tiles"
       },
       {
-        "label": "Photogrammetry scale",
-        "value": "More than 2,000 drone and terrestrial images"
+        "label": "Geometry compression",
+        "value": "88–92% GLB reduction (Meshopt + KTX2)"
       },
       {
-        "label": "Georeferencing",
-        "value": "Ground Control Points (GCPs)"
+        "label": "Photogrammetry ingest",
+        "value": "3,331 FIAT & 2,044 route images"
       },
       {
-        "label": "Processing & GIS",
-        "value": "Scripted CLI · Metashape · RealityScan · QGIS"
-      },
-      {
-        "label": "Neural 3D exploration",
-        "value": "3DGS · 2DGS · SuGaR · DUSt3R · MASt3R · VGGT"
-      },
-      {
-        "label": "Public demonstration",
-        "value": "Two synthetic inspection bays"
+        "label": "Mobile GPU audit",
+        "value": "+81 ms copy-in spill isolated (Mali-G52)"
       }
     ]
   },
@@ -247,7 +235,7 @@ export const projects: Project[] = [
     "slug": "webgpu-spatial-engine",
     "category": "Spatial AI & 3D Scene Understanding",
     "title": "Virtual staging on 3D scans",
-    "summary": "An E57 processing pipeline and Babylon.js viewer for placing furniture in a captured room. The public synthetic room demonstrates object placement and the output of two pretrained vision models.",
+    "summary": "An E57 processing pipeline and Babylon.js viewer deployed on a real residential Matterport Pro3 capture (21 viewpoints across 5 rooms), combining 3D cutaway inspection, depth-buffer wall occlusion, and Mask2Former + SAM outputs.",
     "role": "Implemented the processing pipeline, integrated the pretrained models and built the viewer",
     "stack": [
       "Matterport Pro3 LiDAR",
@@ -260,58 +248,88 @@ export const projects: Project[] = [
       "Python",
       "FastAPI"
     ],
-    "status": "Research prototype · 2026 · Synthetic public demo",
+    "status": "Research prototype · 2026 · Real Matterport live demo",
     "demo": {
       "path": "demos/virtual-staging/",
-      "note": "Interactive furniture placement in a synthetic room. "
+      "note": "Real residential Matterport Pro3 house tour (21 viewpoints), 3D cutaway mode, and interactive furniture staging with depth occlusion."
     },
-    "lead": "I built a pipeline that projects semantic labels from panorama faces onto room geometry. The Babylon.js viewer lets a visitor place furniture and inspect the result from another viewpoint. The public demo uses a synthetic Blender room.",
-    "context": "E57 scans can contain point clouds, scanner poses and panoramas. The pipeline aligns these inputs in one scene and runs image segmentation offline. The viewer loads prepared geometry and images.",
-    "problem": "A ray through an open doorway can hit the back wall. Placing a door label at that depth would put it in the wrong room. The viewer also needs foreground geometry to hide furniture as the camera moves.",
+    "evidenceImages": [
+      {
+        "path": "media/virtual-staging/real-viewer-occlusion.webp",
+        "alt": "Virtual orange armchair sliced cleanly along the real white living-room drywall edge at Viewpoint 047 using proxy_shell.glb depth occlusion",
+        "caption": "Depth-buffer occlusion at Viewpoint 047 · virtual chair clipped along the real living-room drywall plane",
+        "width": 1034,
+        "height": 620
+      },
+      {
+        "path": "media/virtual-staging/real-viewer-dollhouse.webp",
+        "alt": "Textured 3D cutaway house inspection view of the two-story residential scan alongside a synchronized F0 floorplan minimap showing all 21 navigation nodes",
+        "caption": "3D cutaway house mode · aligned Z-up textured mesh with synchronized 5-room floorplan minimap",
+        "width": 1034,
+        "height": 622
+      },
+      {
+        "path": "media/virtual-staging/planes-topdown.webp",
+        "alt": "Top-down projection of segmented horizontal planes and 21 LiDAR sweep capture positions across the five captured residential rooms",
+        "caption": "Top-down plane segmentation diagnostic and 21 Matterport Pro3 capture poses across 5 rooms",
+        "width": 1280,
+        "height": 1416
+      },
+      {
+        "path": "media/virtual-staging/proxy-shell.webp",
+        "alt": "Derived multi-room 2D architectural floorplan shell separating the five rooms and doorway portals",
+        "caption": "Derived 5-room proxy architectural shell separating rooms and doorway navigation portals",
+        "width": 1254,
+        "height": 1600
+      }
+    ],
+    "lead": "I built a pipeline that projects semantic labels from panorama faces onto metric scanner geometry. The live Babylon.js viewer loads a real residential Matterport Pro3 capture (21 viewpoints across 5 rooms) with a 3D cutaway house view, floorplan minimap, and interactive furniture placement.",
+    "context": "E57 scans bundle point clouds, scanner poses, and cubic panoramas. At ingestion, the pipeline registers them in a single metric frame, builds the navigation graph (21 nodes, 51 edges including 4 inter-room portals) and proxy_shell.glb occlusion mesh, and runs offline semantic segmentation.",
+    "problem": "A ray through an open doorway can hit the back wall. Placing a door label at that depth would put it in the wrong room. The viewer also needs accurate foreground geometry to hide staged furniture behind real drywall edges as the visitor navigates between viewpoints.",
     "decisions": [
       {
         "title": "Maintain one metric coordinate frame across modalities",
-        "body": "I convert scanner coordinates and poses from Z-up to the viewer’s Y-up convention at ingestion. The resulting mesh, camera poses and virtual furniture use the same coordinate frame."
+        "body": "Scanner poses and reconstructed mesh geometry are aligned into a single viewer coordinate frame at ingestion, so cubic panoramas, the architectural proxy shell, textured 3D cutaway mesh, IBL environment reflections, and virtual furniture share one metric scale."
       },
       {
         "title": "Using semantic labels to prompt SAM",
-        "body": "I group the pretrained Mask2Former model’s ADE20K labels into seven classes. Bounding boxes from selected regions prompt SAM ViT-B. The pipeline accepts a mask proposal when its overlap with the original region reaches the configured threshold of 0.30."
+        "body": "Pretrained Mask2Former ADE20K classes are grouped into seven structural categories whose bounding regions prompt SAM ViT-B, retaining proposals that pass the 0.30 IoU overlap gate (8 of 9 accepted on the real Viewpoint 048 living-room face, refining 2,907 pixels around windows and glass French doors)."
       },
       {
         "title": "Verify spatial openings with 3D ray casting and depth",
-        "body": "I intersect the camera ray with the candidate wall plane and use depth to reject an opening blocked by nearer geometry. In the doorway regression test, the wall plane is three metres away and a ray through the opening hits a surface five metres away. The door samples stay on the nearer plane."
+        "body": "The camera ray is intersected with the candidate wall plane and depth rejects openings blocked by nearer geometry. In the doorway regression test, the wall plane is three metres away and a ray through the opening hits a surface five metres away, constraining door samples to the nearer plane."
       },
       {
-        "title": "Composite photographic panoramas with depth-writing occlusion meshes",
-        "body": "A mesh writes scene depth while the panorama provides the room’s appearance. The viewer then draws furniture against that depth buffer. The synthetic room provides a fixed scene for inspecting placement and occlusion."
+        "title": "Composite panoramas with a 3D cutaway house view and depth occlusion",
+        "body": "A compact 19 KB proxy_shell.glb mesh writes scene depth for the 360° panorama stage while the full textured reference mesh drives the 3D cutaway mode, allowing staged furniture to slice accurately behind real walls without rendering raw proxy geometry in front of photography."
       }
     ],
-    "outcome": "The public demo lets a visitor move a chair and inspect model outputs for one synthetic room view. Six of six SAM proposals passed the overlap threshold and 1,115 of 409,600 pixels changed label. A separate Matterport sample produced eight accepted proposals out of nine and 2,907 changed pixels on one face.",
-    "limits": "The overlap threshold compares two model outputs. Evaluating segmentation accuracy or boundary error would require independently labelled masks on held-out scenes. The public fixture uses synthetic images and geometry.",
+    "outcome": "The public live demo runs directly on 21 real Matterport Pro3 viewpoints across 5 rooms, supporting inter-room portal navigation, textured 3D cutaway inspection, IBL reflections, and wall depth occlusion. On the real living-room face (Viewpoint 048, ny), 8 of 9 SAM proposals pass the 0.30 IoU gate and 2,907 of 409,600 pixels are refined.",
+    "limits": "The overlap threshold compares two pretrained model outputs against each other; measuring absolute boundary accuracy would require independently labelled reference masks. Web demo cubemaps are compressed to 1024 px per face and staged furniture uses a lightweight placeholder GLB asset.",
     "facts": [
       {
-        "label": "Public scene",
-        "value": "Synthetic Blender room"
+        "label": "Live public scene",
+        "value": "21 viewpoints · 5 real Matterport Pro3 rooms"
+      },
+      {
+        "label": "Navigation graph",
+        "value": "21 nodes · 51 edges (4 portals, 47 intra-room)"
       },
       {
         "label": "Vision models",
         "value": "Mask2Former (Swin-T) + SAM (ViT-B)"
       },
       {
-        "label": "Structural classes",
-        "value": "7"
+        "label": "SAM proposals accepted (048)",
+        "value": "8 of 9 (0.30 IoU gate)"
       },
       {
-        "label": "Synthetic proposals accepted",
-        "value": "6 of 6 on one image"
+        "label": "SAM-refined pixels (048)",
+        "value": "2,907 / 409,600 pixels"
       },
       {
-        "label": "Overlap threshold",
-        "value": "0.30"
-      },
-      {
-        "label": "Synthetic labels changed",
-        "value": "1,115 / 409,600 pixels"
+        "label": "Real-time occlusion",
+        "value": "proxy_shell.glb + WebGL2 depth buffer"
       }
     ]
   },
@@ -481,6 +499,15 @@ export const projects: Project[] = [
     ],
     "status": "Public code",
     "repo": "https://github.com/youcef-ach/training-mlp-from-scratch-lab",
+    "evidenceImages": [
+      {
+        "path": "media/evidence/mlp_training_curves.webp",
+        "alt": "Pure NumPy 784-128-10 MLP training and validation loss dropping from 3.80 to 1.67 alongside validation accuracy climbing from 12.60% to 92.32% over 10 epochs",
+        "caption": "Executed main.ipynb convergence · 784 → 128 → 10 MLP across 10 epochs vs 5-seed test baseline (91.62% ± 0.23pp)",
+        "width": 1624,
+        "height": 616
+      }
+    ],
     "lead": "I implemented the forward and backward passes of a small digit classifier in NumPy. To check the derivatives, I compared the gradients from backpropagation with finite differences before training on MNIST.",
     "context": "The network maps 784 input pixels through 128 ReLU units to 10 classes. I trained it with mini-batch SGD for 10 epochs using a learning rate of 0.01 and batches of 64.",
     "problem": "A training loss can decrease even when a gradient is slightly wrong. I wanted a numerical check of each weight gradient and a repeatable measure of how much the test score varied with the random seed.",
@@ -531,8 +558,8 @@ export const projects: Project[] = [
     "slug": "english-french-translation",
     "category": "NLP & Transformer foundations",
     "title": "English–French neural translation models",
-    "summary": "Four PyTorch notebooks study recurrent and Transformer approaches to translation. I used nn.LSTM for the recurrent layers and implemented the attention calculations, masking and Transformer blocks.",
-    "role": "Implemented model architecture and training notebooks",
+    "summary": "Four PyTorch architectures built from scratch (no nn.Transformer)—studying bottlenecks and architectural evolution from BiLSTM to Bahdanau attention and causal / cross-attention Transformers on 239,189 pairs.",
+    "role": "Built models from scratch and analyzed architectural tradeoffs",
     "stack": [
       "PyTorch",
       "Attention mechanisms",
@@ -543,7 +570,16 @@ export const projects: Project[] = [
     ],
     "status": "4th-Year NLP Capstone Project · ESI-SBA · Public code",
     "repo": "https://github.com/youcef-ach/english-to-frensh-translation-model",
-    "lead": "For a fourth-year NLP project at ESI-SBA, I built four translation models in PyTorch. I combined nn.LSTM encoder and decoder layers into a recurrent baseline, added Bahdanau attention, and implemented decoder-only and encoder–decoder Transformers.",
+    "evidenceImages": [
+      {
+        "path": "media/evidence/translation_training_curves.webp",
+        "alt": "Recorded BiLSTM with Bahdanau Attention epoch average loss curve (10.80 down to 1.47 across epochs 0-4) alongside final recorded losses across Decoder-Only (2.604), BiLSTM+Attention (1.465), and Encoder-Decoder Transformer (0.0006)",
+        "caption": "Executed notebook loss logs · BiLSTM + Bahdanau Attention (epochs 0–4) and recorded final training losses across Transformer variants",
+        "width": 1624,
+        "height": 616
+      }
+    ],
+    "lead": "For a fourth-year NLP project at ESI-SBA, I built four translation architectures from scratch in PyTorch and analyzed their failure modes and progression: starting from a fixed-context nn.LSTM encoder–decoder, adding Bahdanau alignment attention, and building decoder-only and encoder–decoder Transformers.",
     "context": "The Tatoeba English–French dataset (fra.txt, ~34.5 MB, 239,189 sentence pairs) provides the reference corpus. Tokenization is word-level via Gensim, with punctuation mapped to explicit tokens and a vocabulary of 49,654 words built from the full corpus. Special tokens (PAD, SOS, EOS, UNK) anchor the sequence boundaries.",
     "problem": "I wanted to see what information the decoder can use at each time step, how attention changes its context, and how padding and causal masks affect the calculation.",
     "decisions": [
@@ -599,6 +635,29 @@ export const projects: Project[] = [
     ],
     "status": "Public code",
     "repo": "https://github.com/youcef-ach/word2vec_from_scratch",
+    "evidenceImages": [
+      {
+        "path": "media/evidence/word2vec_cbow_init.webp",
+        "alt": "Initial untrained 2D full-vocabulary word embedding coordinates scattered near [-2.5, 2.2] before CBOW optimization",
+        "caption": "Untrained 2D embeddings (Epoch 0) · random initialization prior to CBOW optimization",
+        "width": 999,
+        "height": 855
+      },
+      {
+        "path": "media/evidence/word2vec_cbow_trained.webp",
+        "alt": "Trained CBOW 2D vocabulary embeddings spanning [-12, 11] after 200 epochs in PyTorch",
+        "caption": "Trained CBOW 2D embedding geometry after 200 epochs (loss 4.2421 → 1.3810)",
+        "width": 1008,
+        "height": 855
+      },
+      {
+        "path": "media/evidence/word2vec_skipgram_trained.webp",
+        "alt": "Trained Skip-gram 2D vocabulary embeddings spanning [-10.5, 11.5] after 200 epochs in PyTorch",
+        "caption": "Trained Skip-Gram 2D embedding geometry after 200 epochs (loss 4.3066 → 2.8083)",
+        "width": 1027,
+        "height": 855
+      }
+    ],
     "lead": "I implemented sentence-aware context windows and the CBOW and Skip-gram objectives in PyTorch. I used NLTK for tokenization, Gensim for the vocabulary and two-dimensional embeddings so individual token coordinates could be inspected.",
     "problem": "CBOW predicts a centre word from its neighbours. Skip-gram predicts neighbours from the centre word. I wanted to trace how one sentence becomes two different sets of training examples.",
     "decisions": [
@@ -615,8 +674,8 @@ export const projects: Project[] = [
         "body": "CBOW averages the context representations before projection to vocabulary scores. Skip-gram uses the centre representation to score the neighbouring tokens."
       }
     ],
-    "outcome": "The notebook shows how training examples are constructed, how each loss is calculated and how embedding coordinates can be plotted.",
-    "limits": "The example uses a small corpus and full softmax. The public notebook has no saved run outputs. A repeatable environment and exported training results are still needed to compare outcomes.",
+    "outcome": "Saved notebook runs track 200 epochs of full-softmax optimization, reducing training loss from 4.2421 to 1.3810 for CBOW and from 4.3066 to 2.8083 for Skip-gram while plotting the learned 2D token geometry.",
+    "limits": "Both models train on a compact instructional corpus using full softmax without negative sampling, and no downstream word-analogy or semantic similarity benchmark is evaluated.",
     "facts": [
       {
         "label": "Implementation",
@@ -831,6 +890,29 @@ export const projects: Project[] = [
       "NumPy"
     ],
     "status": "Course project · 2026 · Archived run evidence",
+    "evidenceImages": [
+      {
+        "path": "media/evidence/dqn_cartpole_comparison.webp",
+        "alt": "CartPole-v1 20-episode moving average return curves comparing DQN Baseline, Double DQN, Dueling DQN, and Dueling Double DQN up to episode 300 against the 475 solved threshold",
+        "caption": "CartPole-v1 learning curves · multi-seed DQN, Double DQN, and Dueling variants",
+        "width": 1280,
+        "height": 753
+      },
+      {
+        "path": "media/evidence/dqn_lunarlander_comparison.webp",
+        "alt": "LunarLander-v3 20-episode moving average return curves comparing DQN variants across 250 episodes relative to the 200 solved threshold",
+        "caption": "LunarLander-v3 learning curves · Dueling Double DQN reaching highest late-episode return",
+        "width": 1280,
+        "height": 753
+      },
+      {
+        "path": "media/evidence/dqn_pong_ablation.webp",
+        "alt": "ALE/Pong-v5 ablations across seeds 0, 1, and 2 comparing Hard Update, Soft Update, No Experience Replay, and No Target Network flat near -20 return",
+        "caption": "ALE/Pong-v5 ablations (Seeds 0, 1, 2) · recorded failure analysis staying near −20 return",
+        "width": 1280,
+        "height": 753
+      }
+    ],
     "lead": "I implemented and compared deep Q-learning variants across CartPole, LunarLander, Pong and TreasureGrid. The project examines how replay, target updates and network structure affect learning, with the original run configurations and evaluation returns retained for inspection.",
     "problem": "A working training loop does not show whether an algorithm learned a reliable policy. The study needs comparable variants, explicit training budgets, multiple seeds and evaluation without exploration noise.",
     "decisions": [
@@ -1006,6 +1088,22 @@ export const projects: Project[] = [
     ],
     "status": "Public code · Interface study · 2024–2025",
     "repo": "https://github.com/youcef-ach/apple",
+    "evidenceImages": [
+      {
+        "path": "media/evidence/apple_hero.webp",
+        "alt": "Local build screenshot of the iPhone 15 Pro landing showcase showing navigation header and Titanium hero stage",
+        "caption": "Hero stage captured from local build · responsive React 18 + GSAP landing view",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/apple_3d_configurator.webp",
+        "alt": "Local WebGL screenshot of the interactive Take a closer look 3D configurator rendering the iPhone 15 Pro in Natural Titanium",
+        "caption": "Interactive Three.js / React Three Fiber 3D configurator view · Natural Titanium finish",
+        "width": 1280,
+        "height": 853
+      }
+    ],
     "lead": "I implemented this interface from a supplied iPhone design, then reviewed the tutorial to compare approaches. I used React Three Fiber and Drei to manage the two device views, with GSAP controlling scroll and size transitions.",
     "problem": "Rendering multiple interactive 3D viewport states synced cleanly with DOM scroll timelines without tearing down WebGL shader contexts or blocking UI interactions.",
     "decisions": [
@@ -1026,9 +1124,12 @@ export const projects: Project[] = [
       { "label": "Follow-up", "value": "ARIA controls & opt-in telemetry" }
     ]
   }
-];
+] as const satisfies readonly Project[];
 
-export const community = [
+export const projects: readonly Project[] = projectsRaw;
+export type ProjectSlug = (typeof projectsRaw)[number]['slug'];
+
+export const communityRaw = [
   {
     image: "media/evidence/welcome_day_speaking.webp",
     width: 1080,
@@ -1047,8 +1148,8 @@ export const community = [
     group: "Student leadership",
     eyebrow: "IngeHack 4 · Algiers · February 2025",
     source: "https://www.esi-sba.dz/fr/index.php/evenements-calendar/ingehack-4-0/",
-    title: "Scaling IngeHack to the national level in Algiers",
-    body: "Together with the club President, I led our initiative to scale INGENIUMS beyond Sidi Bel Abbès onto the national stage—launching our collaboration with Maison de Jeunes Abderrahmane Laâla in Algiers, coordinating logistics and institutional hosting, and organizing the fourth national edition of IngeHack off campus.",
+    title: "Scaling IngeHack nationwide in Algiers",
+    body: "With the club President, I initiated our lasting Algiers partnership with Maison de Jeunes Abderrahmane Laâla and co-hosted national events alongside the Ministry of Youth and the DJS of Algiers (starting with IngeHack 4)—a collaboration that continues today, with the club regularly organizing events in Algiers.",
     alt: "Youcef at the IngeHack venue in Algiers",
     featured: true,
   },
@@ -1072,7 +1173,7 @@ export const community = [
     title: "Bootcamps and student project demonstrations",
     body: "As a Learning Community member, I helped organize bootcamps and invite mentors. I presented student projects to visitors at Ingeneer 1.0 and ESI Showcase.",
     alt: "Youcef explaining a project to visitors at Ingeneer 1.0",
-    featured: false,
+    featured: true,
   },
   {
     image: "media/evidence/lc_hack_team.webp",
@@ -1091,10 +1192,10 @@ export const community = [
     height: 1440,
     group: "Student leadership",
     eyebrow: "INGENIUMS · Programming competition",
-    title: "IngeCode",
-    body: "I showed the contest to the event sponsor, DC Security, and presented the second-place prize to the winning team in that category.",
+    title: "IngeCode & DC Security sponsorship",
+    body: "I introduced the contest to the event sponsor, DC Security, and presented the second-place prize to the winning team in that category.",
     alt: "Discussion at IngeCode with a representative of DC Security",
-    featured: false,
+    featured: true,
   },
   {
     image: "media/evidence/ingeneer_second_board.webp",
@@ -1103,9 +1204,9 @@ export const community = [
     group: "Student leadership",
     eyebrow: "INGENIUMS and Transformatek",
     title: "Ingeneer 2.0",
-    body: "Our board co-organized the engineering exhibition with Transformatek. I presented an award to Team Double 7 at the closing ceremony.",
+    body: "Our executive board co-organized the flagship engineering exhibition with Transformatek. I presented an award to Team Double 7 at the closing ceremony.",
     alt: "Members of the organizing team at Ingeneer 2.0",
-    featured: false,
+    featured: true,
   },
   {
     image: "media/evidence/amazigh_day_director.webp",
@@ -1137,14 +1238,20 @@ export const community = [
     group: "Culture and civic work",
     eyebrow: "Maison de Jeunes Abderrahmane Laâla · Algiers",
     title: "Algiers youth centre collaboration",
-    body: "Initiated our partnership with Maison de Jeunes Abderrahmane Laâla in Algiers to take INGENIUMS’s events nationwide, joining working sessions on a youth collaboration platform and contributing to national technical activities around Afrobot, Jisr Noumouw and Sahra Tech.",
+    body: "Initiated our ongoing partnership with Maison de Jeunes Abderrahmane Laâla, DJS Algiers, and the Ministry of Youth to run regular club activities in the capital—joining working sessions on a youth collaboration platform and national technical initiatives around Afrobot, Jisr Noumouw and Sahra Tech.",
     alt: "Working session with the youth centre team in Algiers",
-    featured: false,
+    featured: true,
   },
-];
+] as const satisfies readonly CommunityStory[];
 
-export const awards = [
-  { title: 'DevFest Hackathon', year: '2023', result: '2nd place', detail: 'Team Infinity \u00b7 GDG Sidi Bel Abb\u00e8s', image: 'media/evidence/dev_fest_team.webp', width: 720, height: 721 },
-  { title: 'NCS Hack 3.0', year: '2026', result: '3rd place', detail: 'Team Spooka placed third of 25 teams. I implemented the hub’s orchestration.', image: 'media/evidence/ncs_hack_spooka_poster.webp', width: 3277, height: 4096, projectSlug: 'operations-intelligence-hub' },
-  { title: 'ForsaTIC Hackathon', year: '2024', result: 'Participant', detail: 'ESI-SBA delegation \u00b7 ENSIA, Algiers', image: 'media/evidence/forsatik_team.webp', width: 900, height: 1200 },
-];
+export const community: readonly CommunityStory[] = communityRaw;
+export type CommunityImage = (typeof communityRaw)[number]['image'];
+
+export const awardsRaw = [
+  { title: 'NCS Hack 3.0', year: '2026', result: '3rd place', detail: 'Team Spooka placed third of 25 teams. I implemented the hub’s multi-agent orchestration.', image: 'media/evidence/ncs_hack_spooka_poster.webp', width: 3277, height: 4096, projectSlug: 'operations-intelligence-hub' },
+  { title: 'ForsaTIC Datathon', year: '2025', result: '2nd place', detail: 'Built a 9-class customer-feedback classifier using DziriBERT on ~2,000 raw social-media sentences (Algérie Télécom, Sidi Abdellah).', image: 'media/evidence/forsatik_team.webp', width: 900, height: 1200 },
+  { title: 'DevFest Hackathon', year: '2023', result: '2nd place', detail: 'Team Infinity · GDG Sidi Bel Abbès', image: 'media/evidence/dev_fest_team.webp', width: 720, height: 721 },
+] as const satisfies readonly Award[];
+
+export const awards: readonly Award[] = awardsRaw;
+export type AwardImage = (typeof awardsRaw)[number]['image'];
