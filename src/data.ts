@@ -707,10 +707,11 @@ export const projectsRaw = [
     "slug": "voice-tutoring-prototype",
     "category": "Guided learning project",
     "title": "Voice tutoring prototype",
-    "summary": "A tutorial-based React learning project integrating Vapi voice sessions, final-transcript display and completed-session metadata in Supabase.",
+    "summary": "A tutorial-based React learning project integrating Vapi voice sessions, final-transcript display and completed-session metadata in Supabase, paired with a public Vercel UI showcase.",
     "role": "Tutorial-based implementation with subsequent additions",
     "stack": [
       "React",
+      "React Router v7",
       "Vapi",
       "GPT-4",
       "Deepgram",
@@ -718,41 +719,79 @@ export const projectsRaw = [
       "Supabase",
       "Clerk"
     ],
-    "status": "Private prototype · 2025",
-    "lead": "I followed a tutorial to build this voice-tutoring interface and later added features. It connects React to Vapi voice sessions using Deepgram, GPT-4 and ElevenLabs, displays final transcript messages and records user and tutor identifiers when a call ends.",
-    "problem": "A voice tutor interface needs to represent connection and speaking states, display what was said, and associate a completed session with the signed-in user.",
+    "status": "Private repo (youcef-ach/LMS) · Live UI showcase",
+    "liveUrl": {
+      "url": "https://voice-tutoring-demo.vercel.app",
+      "label": "Open live Vercel demo"
+    },
+    "evidenceImages": [
+      {
+        "path": "media/evidence/lms_home.webp",
+        "alt": "Converso dashboard showing Featured Popular Companions cards, recently completed sessions table, and Build a New Companion CTA",
+        "caption": "Companion dashboard · Popular AI tutors grid, completed sessions table, and builder CTA",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/lms_session.webp",
+        "alt": "Active AI voice tutor session displaying Lottie soundwave animation, Mute Microphone toggle, End Session button, and simulated Vapi live transcript feed",
+        "caption": "Live voice tutor session · animated soundwave state, microphone control, and transcript stream",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/lms_library.webp",
+        "alt": "Searchable and subject-filtered Companion Library across Science, Maths, Language, Coding, History, and Economics tutors",
+        "caption": "Companion library · instant search, subject filter, and bookmark state across six disciplines",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/lms_builder.webp",
+        "alt": "Companion Builder form configuring custom AI tutor name, subject, curriculum topic, ElevenLabs voice, and conversation style",
+        "caption": "Companion builder · customizable tutor persona, voice selection, and session pacing",
+        "width": 1280,
+        "height": 800
+      }
+    ],
+    "lead": "I followed a React Router v7 + Vapi tutorial to build this voice-tutoring platform (youcef-ach/LMS) and extended its views and lesson flow. It connects a companion catalog, custom tutor builder, Clerk user context, and live Vapi sessions using Deepgram, GPT-4, and ElevenLabs.",
+    "problem": "A voice tutor interface needs to represent connection and speaking states cleanly, display live dialogue turns, and associate completed sessions with a user—while keeping sensitive third-party credentials safely off public demo deployments.",
     "decisions": [
       {
         "title": "Route audio through Vapi’s managed pipeline",
-        "body": "Vapi manages the voice service pipeline. The React client listens for call, speech and final-transcript events, updates connection and speaking state, and removes those event listeners on cleanup. This work integrates managed services; it does not implement the speech models."
+        "body": "Vapi manages speech recognition, LLM dialogue, and synthesis. The React client listens for call, speech, and final-transcript events, drives a Lottie waveform state indicator, and detaches listeners cleanly on unmount."
       },
       {
         "title": "Record completed sessions separately from live transcripts",
-        "body": "The session-completion action stores companion_id and user_id in Supabase. Transcript messages remain in React state for display during the call. The inspected action does not save transcript text or measured session duration. Clerk supplies the authenticated user context."
+        "body": "In the original React Router v7 SSR codebase, session completion records companion_id and user_id into Supabase with Clerk JWT auth, while live utterances stay in React component state during the call."
+      },
+      {
+        "title": "Publish a zero-secret interactive Vercel showcase",
+        "body": "No live Vercel deployment existed for youcef-ach/LMS and its local config used a placeholder Supabase host behind a Clerk login gate. I compiled and deployed a standalone public frontend showcase on Vercel simulating Clerk auth, Supabase persistence, and Vapi transcript streams so visitors can test the full workflow directly."
       }
     ],
-    "outcome": "The source implements configurable tutoring sessions, final-transcript display and a completed-session record. A fresh live-service walkthrough has not been verified for this portfolio release.",
-    "limits": "The exact additions beyond the tutorial are still being documented, so this remains a secondary learning project. A fresh live-service walkthrough, transcript persistence, measured latency and learning outcomes are not established.",
+    "outcome": "The source repository implements configurable tutors, subject filtering, bookmarking, custom companion creation, and live session controls. The deployed Vercel showcase at voice-tutoring-demo.vercel.app exposes the full interactive UI, while audio streaming and database persistence remain simulated client-side.",
+    "limits": "Because Clerk, Supabase, and Vapi API keys are omitted in the public build, live WebRTC voice synthesis and real database writes are simulated in the hosted demo. Measured voice latency and learning efficacy are not evaluated.",
     "facts": [
       {
+        "label": "Live Vercel showcase",
+        "value": "voice-tutoring-demo.vercel.app"
+      },
+      {
         "label": "Speech recognition",
-        "value": "Deepgram (via Vapi)"
+        "value": "Deepgram (via Vapi SDK)"
       },
       {
-        "label": "Dialogue",
-        "value": "GPT-4"
+        "label": "Dialogue & synthesis",
+        "value": "GPT-4 + ElevenLabs"
       },
       {
-        "label": "Speech synthesis",
-        "value": "ElevenLabs"
+        "label": "Auth & storage (SSR repo)",
+        "value": "Clerk + Supabase"
       },
       {
-        "label": "Auth",
-        "value": "Clerk"
-      },
-      {
-        "label": "Session storage",
-        "value": "User and tutor identifiers"
+        "label": "Private source",
+        "value": "youcef-ach/LMS"
       }
     ]
   },
@@ -831,48 +870,99 @@ export const projectsRaw = [
   },
   {
     "slug": "panoriha-advanced",
-    "category": "Full-stack systems",
-    "title": "Panoriha Advanced",
-    "summary": "A private spatial tour management prototype with a NestJS API, Prisma data models, and MinIO object storage for hosting and organizing 3D tour assets.",
-    "role": "Independent full-stack developer",
+    "category": "Spatial web systems",
+    "title": "Panoriha 360 & Panoriha Advanced",
+    "summary": "From my 2nd-year multidisciplinary virtual tour platform built without a 360 camera—stitching tripod DSLR grids (Canon EOS M50 & M6 Mark II) into Autopanogiga equirectangular scans on Supabase (panoriha)—to its NestJS, Prisma, and MinIO backend evolution (panoriha_advanced).",
+    "role": "Full-stack & 3D WebGL developer (2nd-year team lead · solo v2 backend)",
     "stack": [
+      "Autopanogiga",
+      "Canon EOS M50 / M6 II",
+      "Three.js",
+      "GSAP",
+      "React",
+      "Supabase",
       "NestJS",
       "Prisma",
-      "MinIO",
-      "TypeScript",
-      "PostgreSQL"
+      "MinIO"
     ],
-    "status": "Private prototype",
-    "lead": "I designed and built this private spatial-tour prototype using a NestJS API, Prisma and MinIO. Its source separates relational tour records from large panorama, scan and model files.",
-    "problem": "A spatial tour needs structured records for its images, scans and annotations, alongside object storage for large files. The management API must connect those records to the uploaded assets.",
-    "decisions": [
+    "status": "2nd-year project (2024–2025) & 2026 refactor · Live 360° demo",
+    "demo": {
+      "path": "demos/panoriha/",
+      "note": "Self-hosted interactive 6-scene ESI-SBA 360° campus tour using real Autopanogiga DSLR stitches and an interactive /admin 3D raycaster."
+    },
+    "liveUrl": {
+      "url": "https://panoriha.vercel.app",
+      "label": "Original Vercel URL"
+    },
+    "evidenceImages": [
       {
-        "title": "Structure tour data with Prisma models",
-        "body": "The Prisma schema defines User, Tour, Panorama, Scan and Tag models. These describe tours and their associated spatial content; the model names differ from the capture/station contract used in the later Azurid viewer."
+        "path": "media/evidence/panoriha_courtyard.webp",
+        "alt": "ESI-SBA main courtyard 360-degree Three.js sphere viewer rendering a Canon EOS M50 Autopanogiga panorama",
+        "caption": "Scene 01 · ESI-SBA Courtyard in Three.js interior sphere projection (6518×3259 Autopanogiga stitch)",
+        "width": 1280,
+        "height": 800
       },
       {
-        "title": "Store binary assets in MinIO",
-        "body": "The storage service creates presigned PUT URLs so the client can upload assets directly to MinIO. Tour services return the upload URL and expected storage path. This is an upload mechanism; it does not establish authenticated private downloads."
+        "path": "media/evidence/panoriha_raycaster.webp",
+        "alt": "Central staircase hall showing floating CSS2D navigation pin and active /admin 3D sphere raycaster coordinates",
+        "caption": "Interactive CSS2D destination pin and /admin 3D raycaster sampling exact (x, y, z) coordinates",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/panoriha_amphitheater.webp",
+        "alt": "Main red-seat ESI-SBA amphitheater rendered interactively inside the Panoriha WebGL tour viewer",
+        "caption": "Scene 06 · Main Auditorium tripod sequence stitched without 360 camera hardware",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "path": "media/evidence/panoriha_equirect_pano1.webp",
+        "alt": "Raw 2:1 equirectangular panorama output exported from Autopanogiga before WebGL spherical projection",
+        "caption": "Raw 2:1 equirectangular projection exported from Autopanogiga (Canon EOS M50 multi-angle tripod capture)",
+        "width": 1600,
+        "height": 800
       }
     ],
-    "outcome": "The inspected source contains tour-management services, relational data models and presigned upload preparation. End-to-end viewer playback has not been revalidated for this presentation.",
-    "limits": "This is my independent earlier prototype. It has no current public demonstration or load benchmark, and end-to-end viewer playback has not been revalidated. Presigned upload support does not establish private asset delivery.",
+    "lead": "Panoriha began as my 2nd-year multidisciplinary (2CP) project at ESI-SBA to build a campus virtual tour platform—starting from raw DSLR photography on a tripod stitched in Autopanogiga (youcef-ach/panoriha on Supabase), and later evolving into a NestJS, Prisma, and MinIO backend architecture (youcef-ach/panoriha_advanced).",
+    "context": "Because our 2nd-year team did not have access to an Insta360 or dedicated 360° camera, we mounted Canon EOS M50 and Canon EOS M6 Mark II cameras on a tripod, shot overlapping rotational grids across 6 ESI-SBA campus locations, and aligned them into 2:1 equirectangular projections (5306×2653 to 6518×3259) in Autopanogiga.",
+    "problem": "Building seamless 360° navigation from manual camera rigs required clean spherical mapping, an authoring tool to place 3D doorway waypoints without hardcoding coordinates, and later a proper relational/object-storage architecture beyond early Supabase tables.",
+    "decisions": [
+      {
+        "title": "Panoriha v1 · Stitch tripod DSLR captures into 2:1 equirectangular tours",
+        "body": "Multi-angle Canon EOS M50 and M6 Mark II photographs from May 2024 were stitched in Autopanogiga into equirectangular images, mapped onto inverted Three.js SphereGeometry meshes with OrbitControls, CSS2DRenderer floating markers, and GSAP animated fly-in transitions."
+      },
+      {
+        "title": "Build a visual /admin raycaster & Supabase persistence",
+        "body": "Rather than hand-tuning spherical coordinates, I added an /admin studio (AdminModel.jsx) using Three.Raycaster so creators double-click inside any panorama to sample (x, y, z) coordinates and save linked scenes (`scenes` / `scenes2`) to Supabase (originally deployed at panoriha.vercel.app)."
+      },
+      {
+        "title": "Preserve full playback offline after free-tier Supabase expiration",
+        "body": "During this portfolio verification, panoriha.vercel.app showed the collection selector cleanly while its free-tier Supabase domain had stopped resolving. I packaged a self-hosted 6-scene interactive build in demos/panoriha/ directly from the original Three.js/GSAP architecture and Autopanogiga campus panoramas."
+      },
+      {
+        "title": "Panoriha Advanced · Refactor persistence to NestJS, Prisma, and MinIO",
+        "body": "In the 2026 successor repo (panoriha_advanced), I separated metadata and binary asset storage behind a NestJS API with Prisma (User, Tour, Panorama, Scan, Tag) and MinIO presigned PUT uploads—establishing engineering patterns later applied in AzuridTwinUp."
+      }
+    ],
+    "outcome": "Visitors can explore all six real stitched ESI-SBA campus locations (courtyard, colonnade, staircase hall, corridors, and both amphitheaters) interactively in demos/panoriha/ and inspect the /admin raycaster tool, tracing the complete progression from Autopanogiga photography to NestJS + MinIO infrastructure.",
+    "limits": "The external panoriha.vercel.app deployment’s free-tier Supabase instance is no longer active (so its remote scenes fail to fetch), which is why the portfolio hosts the self-contained demos/panoriha/ showcase. Presigned uploads in panoriha_advanced remain backend preparation without load benchmarks.",
     "facts": [
       {
-        "label": "API",
-        "value": "NestJS"
+        "label": "Origin repo",
+        "value": "youcef-ach/panoriha (2nd-year 2CP · Supabase)"
       },
       {
-        "label": "ORM",
-        "value": "Prisma"
+        "label": "Capture pipeline",
+        "value": "Canon EOS M50 / M6 II + Autopanogiga (6518×3259)"
       },
       {
-        "label": "Object storage",
-        "value": "MinIO"
+        "label": "Viewer stack",
+        "value": "Three.js + CSS2DRenderer + GSAP + /admin Raycaster"
       },
       {
-        "label": "Database",
-        "value": "PostgreSQL"
+        "label": "v2 backend refactor",
+        "value": "panoriha_advanced (NestJS · Prisma · MinIO)"
       }
     ]
   },

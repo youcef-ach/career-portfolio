@@ -71,9 +71,9 @@ export interface SupportingProject {
 
 const voicePrototype: SupportingProject = {
   title: 'Voice tutoring prototype',
-  description: 'Tutorial-based React learning project using Vapi voice sessions and Supabase session metadata; subsequent additions are being documented.',
+  description: 'React Router v7 & Vapi conversational tutor (youcef-ach/LMS) paired with a public live interactive showcase on Vercel.',
   projectSlug: 'voice-tutoring-prototype',
-  category: 'Guided learning project',
+  category: 'Applied AI software',
 };
 
 const clinicalWorkflow: SupportingProject = {
@@ -84,10 +84,10 @@ const clinicalWorkflow: SupportingProject = {
 };
 
 const panoriha: SupportingProject = {
-  title: 'Panoriha Advanced',
-  description: 'A private spatial tour management prototype with a NestJS API, Prisma data models and MinIO object storage.',
+  title: 'Panoriha 360 & Panoriha Advanced',
+  description: '2nd-year 360° campus tour built with tripod Canon DSLR + Autopanogiga on Supabase (panoriha), later refactored to NestJS, Prisma, and MinIO (panoriha_advanced).',
   projectSlug: 'panoriha-advanced',
-  category: 'Full-stack systems',
+  category: 'Spatial web systems',
 };
 
 export interface ArchiveEntry {
@@ -129,17 +129,18 @@ export const archiveGroupsRaw = [
         year: '2026',
         scope: 'Research Prototype · Live Demo',
         stack: 'Matterport Pro3 E57 · Mask2Former · SAM ViT-B · Babylon.js WebGPU · FastAPI',
-        description: 'Integrated pretrained Mask2Former and SAM with a 2D-to-3D projection pipeline. The public Blender room lets visitors compare offline mask outputs and place furniture in the viewer.',
+        description: 'Integrated pretrained Mask2Former and SAM with a 2D-to-3D projection pipeline. The live 21-viewpoint Matterport house demo renders interactive furniture staging, 3D cutaway mode, wall occlusion, and segmentation outputs.',
         projectSlug: 'webgpu-spatial-engine',
         liveHref: 'demos/virtual-staging/',
       },
       {
         title: 'Panoriha Advanced · Spatial Tour Platform',
-        year: '2026',
-        scope: 'Private Full-Stack Prototype',
-        stack: 'NestJS · Prisma · PostgreSQL · MinIO S3 · React Router v7 · Three.js',
-        description: 'Full-stack spatial tour management API with presigned MinIO uploads, measurement tools, spatial tagging, and GSAP camera choreography (evolved from Panoriha v1).',
+        year: '2024 – 2026',
+        scope: '2nd-Year Campus Tour + NestJS v2 · Live 360° Demo',
+        stack: 'Autopanogiga · Canon EOS M50 · Three.js · GSAP · Supabase · NestJS · Prisma · MinIO',
+        description: 'Started as 2nd-year multidisciplinary project panoriha (tripod Canon DSLR shots stitched in Autopanogiga and stored in Supabase, panoriha.vercel.app), later evolved into panoriha_advanced (NestJS + Prisma + MinIO). Live 6-scene ESI-SBA tour self-hosted.',
         projectSlug: 'panoriha-advanced',
+        liveHref: 'demos/panoriha/',
       },
       {
         title: 'Early 3D GIS and viewer prototypes',
@@ -331,10 +332,11 @@ export const archiveGroupsRaw = [
       {
         title: 'LMS Educational Platform & Voice Tutoring Prototype',
         year: '2025 – 2026',
-        scope: 'Private Prototypes',
-        stack: 'Next.js · TypeScript · Docker · React · Vapi · Deepgram · ElevenLabs · Supabase · Clerk',
-        description: 'Next.js role-based LMS architecture plus a real-time conversational AI tutoring client connecting Clerk auth, Vapi voice calls, and Supabase session records.',
+        scope: 'Private Repo (youcef-ach/LMS) · Live Vercel Showcase',
+        stack: 'React Router v7 · TypeScript · Vapi · Deepgram · ElevenLabs · Supabase · Clerk',
+        description: 'Conversational AI tutoring client connecting Clerk auth, Vapi voice calls, companion creation, and Supabase session records—paired with a live public Vercel frontend showcase.',
         projectSlug: 'voice-tutoring-prototype',
+        liveHref: 'https://voice-tutoring-demo.vercel.app',
       },
       {
         title: 'Django + React Full-Stack Auth & Multi-Tenant Starter',

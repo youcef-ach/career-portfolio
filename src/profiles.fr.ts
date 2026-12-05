@@ -63,9 +63,9 @@ export type SupportingSlug = 'panoriha-advanced' | 'clinical-consultation-workfl
 const supportingFrBySlug: Record<SupportingSlug, SupportingProject> = {
   'voice-tutoring-prototype': {
     title: 'Prototype de tutorat vocal',
-    description: 'Projet d’apprentissage en React issu d’un tutoriel intégrant des sessions vocales Vapi et les métadonnées de session dans Supabase ; les ajouts ultérieurs sont en cours de documentation.',
+    description: 'Tuteur vocal conversationnel sous React Router v7 et Vapi (youcef-ach/LMS), accompagné d’une démo interactive déployée sur Vercel.',
     projectSlug: 'voice-tutoring-prototype',
-    category: 'Projet d’apprentissage guidé',
+    category: 'Logiciels d’IA appliquée',
   },
   'clinical-consultation-workflow': {
     title: 'Workflow de consultation clinique',
@@ -74,10 +74,10 @@ const supportingFrBySlug: Record<SupportingSlug, SupportingProject> = {
     category: 'Logiciel métier',
   },
   'panoriha-advanced': {
-    title: 'Panoriha Advanced',
-    description: 'Prototype privé de gestion de visites spatiales doté d’une API NestJS, de modèles de données Prisma et d’un stockage objet MinIO.',
+    title: 'Panoriha 360 et Panoriha Advanced',
+    description: 'Visite virtuelle 360° du campus réalisée en 2ᵉ année avec trépied Canon DSLR et Autopanogiga sur Supabase (panoriha), puis refondue sous NestJS, Prisma et MinIO (panoriha_advanced).',
     projectSlug: 'panoriha-advanced',
-    category: 'Systèmes full-stack',
+    category: 'Systèmes spatiaux web',
   },
 };
 
@@ -119,12 +119,13 @@ const archiveTranslations: { [G in ArchiveGroupId]: ArchiveGroupTranslation<G> }
       'Virtual Staging on 3D LiDAR Scans': {
         title: 'Aménagement virtuel d’espaces numérisés en 3D',
         scope: 'Prototype de recherche · Démo en ligne',
-        description: 'Intégration de Mask2Former et SAM préentraînés dans un pipeline de projection 2D-vers-3D. La scène publique sous Blender permet de comparer les masques générés hors ligne et de placer du mobilier dans le visualiseur.',
+        description: 'Intégration de Mask2Former et SAM préentraînés dans un pipeline de projection 2D-vers-3D. La démo sur logement réel Matterport (21 points de vue) présente le placement interactif, la maquette 3D, les occultations réelles et les sorties de segmentation.',
       },
       'Panoriha Advanced · Spatial Tour Platform': {
-        title: 'Panoriha Advanced · Plateforme de visites spatiales',
-        scope: 'Prototype full-stack privé',
-        description: 'API full-stack de gestion de visites spatiales avec téléversements présignés MinIO, outils de mesure, étiquetage spatial et chorégraphie de caméra GSAP (évolution de Panoriha v1).',
+        title: 'Panoriha 360 et Panoriha Advanced · Visites spatiales',
+        scope: 'Projet 2ᵉ année + Refonte NestJS v2 · Démo 360° live',
+        stack: 'Autopanogiga · Canon EOS M50 · Three.js · GSAP · Supabase · NestJS · Prisma · MinIO',
+        description: 'Né en projet pluridisciplinaire de 2ᵉ année (panoriha : clichés réflex sur trépied assemblés sous Autopanogiga et stockés dans Supabase, panoriha.vercel.app), puis évolué vers panoriha_advanced (NestJS + Prisma + MinIO). Visite complète du campus ESI-SBA auto-hébergée en 6 scènes.',
       },
       'Early 3D GIS and viewer prototypes': {
         title: 'Premiers prototypes SIG 3D et visualiseurs',
@@ -250,8 +251,9 @@ const archiveTranslations: { [G in ArchiveGroupId]: ArchiveGroupTranslation<G> }
       },
       'LMS Educational Platform & Voice Tutoring Prototype': {
         title: 'Plateforme éducative LMS et prototype de tutorat vocal',
-        scope: 'Prototypes privés',
-        description: 'Architecture LMS multi-rôles sous Next.js et client conversationnel de tutorat vocal en temps réel reliant l’authentification Clerk, les appels Vapi et les journaux de session Supabase.',
+        scope: 'Dépôt privé (youcef-ach/LMS) · Vitrine Vercel en ligne',
+        stack: 'React Router v7 · TypeScript · Vapi · Deepgram · ElevenLabs · Supabase · Clerk',
+        description: 'Client de tutorat vocal IA reliant authentification Clerk, sessions Vapi, création de tuteurs et enregistrement Supabase—accompagné d’une vitrine interactive publique sur Vercel.',
       },
       'Django + React Full-Stack Auth & Multi-Tenant Starter': {
         title: 'Modèle de démarrage full-stack Django + React multi-locataires',

@@ -139,6 +139,8 @@ async function build() {
   const publicAssets = new Set([
     'mark.svg', 'media/virtual-staging/real-viewer-hero.webp', 'media/dqn-results.png',
     'media/evidence/welcome_day_stage.webp',
+    'media/evidence/panoriha_courtyard.webp',
+    'media/evidence/lms_home.webp',
     ...fieldAssets,
     ...community.map(story => story.image),
     ...awards.map(award => award.image),

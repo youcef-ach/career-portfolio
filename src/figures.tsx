@@ -101,6 +101,16 @@ export function Figure({ project, base, lang = 'en', detail = false }: { project
     <figcaption><span>{fr ? 'Exécutions d’origine · moyenne ± écart-type empirique' : 'Original runs · seed mean ± sample SD'}</span><a href={`${base}media/dqn-results.png`}>{fr ? 'Ouvrir le graphique en grand format' : 'Open full-size chart'}</a></figcaption>
   </figure>;
 
+  if (project.slug === 'panoriha-advanced') return <figure className={`project-figure visual-spatial${detail ? ' figure-detail' : ''}`}>
+    <img src={`${base}media/evidence/panoriha_courtyard.webp`} width="1280" height="800" loading={detail ? 'eager' : 'lazy'} decoding="async" alt={fr ? 'Visite virtuelle 360° Three.js de la cour de l’ESI-SBA issue d’un assemblage Autopanogiga Canon EOS M50' : 'Panoriha Three.js 360-degree viewer of the ESI-SBA courtyard stitched with Autopanogiga from Canon EOS M50 captures'} />
+    <figcaption><span>{fr ? 'Panoriha 360 · Visite campus ESI-SBA' : 'Panoriha 360 · ESI-SBA campus tour'}</span><span>{fr ? 'Canon EOS M50 + Autopanogiga' : 'Canon EOS M50 + Autopanogiga'}</span></figcaption>
+  </figure>;
+
+  if (project.slug === 'voice-tutoring-prototype') return <figure className={`project-figure visual-research${detail ? ' figure-detail' : ''}`}>
+    <img src={`${base}media/evidence/lms_home.webp`} width="1280" height="800" loading={detail ? 'eager' : 'lazy'} decoding="async" alt={fr ? 'Tableau de bord Converso du prototype de tutorat vocal montrant les tuteurs IA et le journal de sessions' : 'Converso Voice Tutoring dashboard showing AI tutor cards, recent sessions, and companion builder CTA'} />
+    <figcaption><span>{fr ? 'Tutorat vocal Converso' : 'Converso Voice Tutoring'}</span><span>{fr ? 'Vitrine React + Vapi en ligne' : 'Live React + Vapi UI showcase'}</span></figcaption>
+  </figure>;
+
   const workflows = workflowsByLang[lang];
   const steps = workflows[project.slug] ?? [
     [fr ? 'Problème' : 'Problem', project.category],
